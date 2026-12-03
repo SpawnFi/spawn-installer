@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b6e4f">
+<title>SPAWN Installer</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<style>
+:root{--bg:#f3f6f5;--card:#fff;--ink:#14211c;--muted:#5d6b66;--line:#dbe3e0;--brand:#0b6e4f;--brand2:#1d9e75;--soft:#e4f3ec;--warn:#b45309;--warnsoft:#fdf2e3;--bad:#b42318;--badsoft:#fdecea;--info:#1d4ed8;--infosoft:#e8efff}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+header{position:sticky;top:0;z-index:5;background:var(--brand);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:10px}
+header b{font-size:16px;letter-spacing:.3px} header small{opacity:.8;display:block;font-size:12px}
+header .grow{flex:1} header button{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:9px;padding:7px 11px;font:inherit;font-size:13px}
+main{max-width:560px;margin:0 auto;padding:14px 16px 90px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+h2{font-size:17px;margin:2px 0 10px} h3{font-size:14px;margin:14px 0 6px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+label{display:block;margin:0 0 10px;font-size:13px;color:var(--muted);font-weight:600}
+label .req{color:var(--bad)}
+input,select,textarea{display:block;width:100%;margin-top:4px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:16px;color:var(--ink);background:#fff}
+textarea{min-height:70px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--brand2);border-color:var(--brand2)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:13px;border-radius:12px;border:1px solid var(--line);background:#fff;font:inherit;font-weight:700;font-size:15px;color:var(--ink)}
+.btn.primary{background:var(--brand2);border-color:var(--brand2);color:#fff}
+.btn:disabled{opacity:.5}
+.big{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.big button{border:0;border-radius:16px;padding:22px 10px;font:inherit;font-weight:800;font-size:17px;color:#fff;display:flex;flex-direction:column;align-items:center;gap:8px}
+.big button small{font-weight:600;font-size:12px;opacity:.9}
+.big .v{background:linear-gradient(135deg,#0b6e4f,#1d9e75)} .big .p{background:linear-gradient(135deg,#1d4ed8,#3b82f6)}
+.big svg{width:34px;height:34px}
+.gps{display:flex;align-items:center;gap:10px;padding:12px;border-radius:12px;background:var(--warnsoft);color:var(--warn);font-weight:600;font-size:14px}
+.gps.ok{background:var(--soft);color:var(--brand)} .gps.bad{background:var(--badsoft);color:var(--bad)}
+.gps button{margin-left:auto;padding:8px 12px;border-radius:9px;border:1px solid currentColor;background:#fff;color:inherit;font:inherit;font-size:13px;font-weight:700}
+.photos{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.ph{position:relative;border:1.5px dashed var(--line);border-radius:12px;min-height:110px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:13px;color:var(--muted);font-weight:600;overflow:hidden;background:#fafcfb}
+.ph input{position:absolute;inset:0;opacity:0;margin:0}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ph .lbl{position:relative;z-index:1;padding:2px 8px;border-radius:7px} .ph.has .lbl{background:rgba(0,0,0,.55);color:#fff;margin-top:auto;margin-bottom:6px}
+.ph .x{position:absolute;top:5px;right:5px;z-index:2;background:rgba(0,0,0,.6);color:#fff;border:0;border-radius:50%;width:28px;height:28px;font-size:16px;line-height:1}
+.msg{padding:10px 12px;border-radius:10px;font-size:14px;margin:10px 0}
+.msg.bad{background:var(--badsoft);color:var(--bad)} .msg.ok{background:var(--soft);color:var(--brand)} .msg.info{background:var(--infosoft);color:var(--info)} .msg.warn{background:var(--warnsoft);color:var(--warn)}
+.item{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--line)} .item:first-child{border-top:0}
+.item .t{font-weight:700} .item .s{font-size:12.5px;color:var(--muted)} .item .grow{flex:1;min-width:0}
+.tag{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap}
+.tag.wait{background:var(--infosoft);color:var(--info)} .tag.ok{background:var(--soft);color:var(--brand)} .tag.ret{background:var(--badsoft);color:var(--bad)} .tag.q{background:var(--warnsoft);color:var(--warn)}
+.note{margin-top:6px;padding:8px 10px;border-radius:9px;background:var(--badsoft);color:var(--bad);font-size:13px}
+.mini{padding:7px 11px;border-radius:9px;border:1px solid var(--line);background:#fff;font:inherit;font-size:13px;font-weight:700}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));z-index:6}
+.bar .in{max-width:560px;margin:0 auto;display:flex;gap:10px}
+.hide{display:none!important}
+.net{font-size:12px;padding:3px 8px;border-radius:99px;background:rgba(255,255,255,.2)}
+.muted{color:var(--muted)} .small{font-size:12.5px}
+.logo{width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.18);display:grid;place-items:center}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><svg width="20" height="20" viewBox="0 0 32 32"><path d="M6 13a14 14 0 0 1 20 0M10 17.5a8 8 0 0 1 12 0" stroke="white" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="16" cy="23" r="2.8" fill="white"/></svg></div>
+  <div><b>SPAWN Installer</b><small id="who">Job reports</small></div>
+  <div class="grow"></div>
+  <span class="net" id="net">online</span>
+  <button id="btnOut" class="hide" onclick="logout()">Log out</button>
+</header>
+
+<main>
+  <!-- LOGIN -->
+  <section id="s-login" class="hide">
+    <div class="card">
+      <h2>Log in</h2>
+      <p class="muted small" style="margin-top:-4px">Use the user ID and password the office gave you. / Gamita ang user ID ug password gikan sa office.</p>
+      <form onsubmit="doLogin(event)">
+        <label>User ID<input id="lu" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+        <label>Password<input id="lp" type="password" autocomplete="current-password" required></label>
+        <button class="btn primary" id="lbtn">Log in</button>
+      </form>
+      <div id="lmsg"></div>
+    </div>
+  </section>
+
+  <!-- HOME -->
+  <section id="s-home" class="hide">
+    <div class="big">
+      <button class="v" onclick="openForm('vendo')"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1"/><path d="M2 9a15 15 0 0 1 20 0"/></svg>Vendo<small>VLAN ID</small></button>
+      <button class="p" onclick="openForm('pppoe')"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Subscriber<small>PPPoE</small></button>
+    </div>
+    <div id="qbox"></div>
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:8px"><h2 style="margin:0">My reports</h2><div style="flex:1"></div><button class="mini" onclick="loadMine(true)">Refresh</button></div>
+      <div id="mine" class="small muted" style="margin-top:8px">Loading…</div>
+    </div>
+  </section>
+
+  <!-- FORM -->
+  <section id="s-form" class="hide">
+    <div class="card">
+      <h2 id="fTitle">New report</h2>
+      <div id="fReturned"></div>
+      <form id="f" onsubmit="submitForm(event)" novalidate>
+        <div id="fFields"></div>
+        <h3>GPS location <span style="color:var(--bad)">*</span></h3>
+        <div class="gps" id="gps"><span id="gpsTxt">Getting location…</span><button type="button" onclick="startGps(true)">Get again</button></div>
+        <div class="small muted" style="margin-top:6px">Stand at the vendo / house. Turn on Location. / Tindog duol sa vendo o balay, i-ON ang Location.</div>
+        <h3>Photos <span style="color:var(--bad)">*</span></h3>
+        <div class="photos" id="photos"></div>
+        <div class="small muted" style="margin-top:6px">At least 1 photo. Photos are made small before sending.</div>
+        <details id="fMoreBox" style="margin-top:14px"><summary style="font-weight:700;padding:8px 0">More details (optional) — landmark, ONU serial, notes…</summary><div id="fMore" style="margin-top:8px"></div></details>
+        <div id="fmsg"></div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<div class="bar hide" id="bar"><div class="in">
+  <button class="btn" style="flex:0 0 34%" onclick="goHome()">Cancel</button>
+  <button class="btn primary" id="sbtn" onclick="submitForm(event)">Submit report</button>
+</div></div>
+
+<script>
+// ===================================================================== config
+// Public values only: the Supabase publishable key and the Apps Script web app address are public by design.
+var CFG = Object.assign({
+  supa: 'https://dzhboqtmiihywhrcsauz.supabase.co/rest/v1/rpc/',
+  key: 'sb_publishable_6awKphVxEip_tu2Xi4uKRw_gWiaR80m',
+  gas: 'https://script.google.com/macros/s/AKfycbwHberzZzp_V7ERqk57njS_6ITC99cSnDsaq3-s-1Aqw2KcdUEnleYUKIS8DsPEANJHEQ/exec'
+}, window.SFI_CFG || {});
+var APP_VERSION = 'installer-1.0';
+var AREAS = ['Dipolog', 'Dapitan', 'Sindangan', 'Sinaman', 'Roxas', 'Polanco', 'Minaog', 'Gulayon / Igot', 'Katipunan'];
+var PLANS = ['10 Mbps', '15 Mbps', '20 Mbps', '25 Mbps', '30 Mbps', '50 Mbps', '100 Mbps'];
+var FIELDS = {
+  vendo: [
+    ['area', 'Area', 'area', 1], ['vlan', 'VLAN ID', 'num', 1], ['owner_name', 'Site owner name', 'text', 1], ['phone', 'Owner phone', 'tel', 1],
+    ['address', 'Address (Purok, Barangay)', 'text', 1], ['landmark', 'Landmark', 'text', 0], ['onu_serial', 'ONU serial / MAC', 'text', 0],
+    ['board_mac', 'Board MAC (if known)', 'text', 0], ['free_mac', 'Owner free device MAC (if any)', 'text', 0],
+    ['install_date', 'Install date', 'date', 0], ['notes', 'Notes (cable, materials, problems)', 'area-text', 0]],
+  pppoe: [
+    ['area', 'Area', 'area', 1], ['sub_name', 'Subscriber name', 'text', 1], ['phone', 'Subscriber phone', 'tel', 1],
+    ['address', 'Address (Purok, Barangay)', 'text', 1], ['landmark', 'Landmark', 'text', 0], ['plan', 'Plan', 'plan', 1],
+    ['pppoe_user', 'PPPoE username', 'text', 0], ['onu_serial', 'ONU serial / MAC', 'text', 0], ['fee_paid', 'Install fee paid (₱)', 'money', 0],
+    ['install_date', 'Install date', 'date', 0], ['notes', 'Notes (cable, materials, problems)', 'area-text', 0]]
+};
+var SLOTS = { vendo: ['Vendo / site', 'ONU / box', 'Owner / form', 'Extra'], pppoe: ['House / site', 'ONU / modem', 'Owner / form', 'Extra'] };
+
+// ===================================================================== small helpers
+function $(s) { return document.querySelector(s); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function show(id) { ['s-login', 's-home', 's-form'].forEach(function (x) { $('#' + x).classList.toggle('hide', x !== id); }); $('#bar').classList.toggle('hide', id !== 's-form'); window.scrollTo(0, 0); }
+function msg(el, kind, text) { $(el).innerHTML = text ? '<div class="msg ' + kind + '">' + esc(text) + '</div>' : ''; if (text && kind === 'bad' && el === '#fmsg') $(el).scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+function today() { var d = new Date(), p = function (n) { return String(n).padStart(2, '0'); }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); }
+function uuid() { if (crypto.randomUUID) return crypto.randomUUID(); var b = crypto.getRandomValues(new Uint8Array(16)); b[6] = b[6] & 15 | 64; b[8] = b[8] & 63 | 128; var h = Array.from(b, function (x) { return x.toString(16).padStart(2, '0'); }).join(''); return h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) + '-' + h.slice(16, 20) + '-' + h.slice(20); }
+var S = { token: null, user: null, kind: null, ref: null, gps: null, photos: [], watch: null, syncing: false, mine: [] };
+try { S.token = localStorage.getItem('sfi_tok'); S.user = JSON.parse(localStorage.getItem('sfi_user') || 'null'); } catch (e) {}
+
+// ===================================================================== cloud
+function rpc(fn, body, timeoutMs) {
+  var ctl = window.AbortController ? new AbortController() : null;
+  var t = setTimeout(function () { if (ctl) ctl.abort(); }, timeoutMs || 20000);
+  return fetch(CFG.supa + fn, { method: 'POST', headers: { apikey: CFG.key, Authorization: 'Bearer ' + CFG.key, 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctl && ctl.signal })
+    .then(function (r) { return r.text().then(function (txt) { var j = null; try { j = txt ? JSON.parse(txt) : null; } catch (e) {} if (!r.ok) { var e = new Error((j && (j.message || j.hint)) || ('cloud error ' + r.status)); e.status = r.status; e.server = true; throw e; } return j; }); })
+    .finally(function () { clearTimeout(t); });
+}
+function isLoggedOut(e) { return e && /please log in again/i.test(e.message); }
+
+// ===================================================================== offline queue (IndexedDB)
+var dbp = null;
+function db() {
+  return dbp || (dbp = new Promise(function (res, rej) {
+    var r = indexedDB.open('sfi-installer', 1);
+    r.onupgradeneeded = function () { r.result.createObjectStore('q', { keyPath: 'ref' }); };
+    r.onsuccess = function () { res(r.result); }; r.onerror = function () { rej(r.error); };
+  }));
+}
+function qAll() { return db().then(function (d) { return new Promise(function (res) { var out = [], c = d.transaction('q').objectStore('q').openCursor(); c.onsuccess = function () { var x = c.result; if (x) { out.push(x.value); x.continue(); } else res(out); }; }); }); }
+function qPut(v) { return db().then(function (d) { return new Promise(function (res, rej) { var t = d.transaction('q', 'readwrite'); t.objectStore('q').put(v); t.oncomplete = res; t.onerror = function () { rej(t.error); }; }); }); }
+function qDel(ref) { return db().then(function (d) { return new Promise(function (res) { var t = d.transaction('q', 'readwrite'); t.objectStore('q').delete(ref); t.oncomplete = res; }); }); }
+
+// ===================================================================== login
+function doLogin(ev) {
+  ev.preventDefault();
+  var u = $('#lu').value.trim().toLowerCase(), p = $('#lp').value;
+  $('#lbtn').disabled = true; msg('#lmsg', 'info', 'Checking…');
+  rpc('installer_login', { p_username: u, p_password: p, p_device: (navigator.userAgent || '').slice(0, 110) })
+    .then(function (j) {
+      if (!j || j.error || !j.token) { msg('#lmsg', 'bad', (j && j.error) || 'Login failed'); return; }
+      S.token = j.token; S.user = { username: j.username, name: j.name };
+      localStorage.setItem('sfi_tok', S.token); localStorage.setItem('sfi_user', JSON.stringify(S.user));
+      $('#lp').value = ''; msg('#lmsg'); start();
+    })
+    .catch(function (e) { msg('#lmsg', 'bad', navigator.onLine ? e.message : 'No signal — log in needs internet once. / Walay signal.'); })
+    .finally(function () { $('#lbtn').disabled = false; });
+}
+function logout() {
+  qAll().then(function (q) {
+    var mine = q.filter(function (x) { return x.user === (S.user && S.user.username) && x.state !== 'done'; });
+    if (mine.length && $('#btnOut').dataset.arm !== '1') { $('#btnOut').dataset.arm = '1'; $('#btnOut').textContent = mine.length + ' not sent! Tap again'; setTimeout(function () { $('#btnOut').dataset.arm = ''; $('#btnOut').textContent = 'Log out'; }, 5000); return; }
+    var t = S.token; S.token = null; S.user = null; localStorage.removeItem('sfi_tok'); localStorage.removeItem('sfi_user');
+    if (t) rpc('installer_logout', { p_token: t }).catch(function () {});
+    start();
+  });
+}
+function forceLogin(text) { S.token = null; localStorage.removeItem('sfi_tok'); start(); msg('#lmsg', 'warn', text || 'Please log in again. Reports not yet sent stay on this phone.'); }
+
+// ===================================================================== home + my reports
+function start() {
+  $('#btnOut').classList.toggle('hide', !S.token); $('#btnOut').textContent = 'Log out'; $('#btnOut').dataset.arm = '';
+  $('#who').textContent = S.user ? S.user.name : 'Job reports';
+  if (!S.token) { show('s-login'); return; }
+  goHome();
+}
+function goHome() { stopGps(); show('s-home'); renderQueue(); loadMine(); sync(); }
+function loadMine(force) {
+  if (!navigator.onLine) { if (!S.mine.length) $('#mine').textContent = 'No signal — your reports show here when online.'; renderMine(); return; }
+  if (force) $('#mine').textContent = 'Loading…';
+  rpc('installer_my_reports', { p_token: S.token, p_limit: 50 }).then(function (j) { S.mine = j || []; renderMine(); })
+    .catch(function (e) { if (isLoggedOut(e)) return forceLogin(); $('#mine').textContent = e.message; });
+}
+var TAG = { waiting: '<span class="tag wait">Waiting for review</span>', confirmed: '<span class="tag ok">Confirmed ✓</span>', returned: '<span class="tag ret">Returned — fix it</span>' };
+function renderMine() {
+  if (!S.mine.length) { $('#mine').innerHTML = '<div class="muted">No reports yet.</div>'; return; }
+  $('#mine').innerHTML = S.mine.map(function (r) {
+    return '<div class="item"><div class="grow"><div class="t">' + (r.kind === 'vendo' ? 'Vendo · ' : 'PPPoE · ') + esc(r.title) + '</div>'
+      + '<div class="s">#' + r.id + ' · ' + esc(r.submitted) + ' · ' + r.photos + ' photo' + (r.photos === 1 ? '' : 's') + '</div>'
+      + (r.status === 'returned' && r.note ? '<div class="note"><b>Office:</b> ' + esc(r.note) + '</div>' : '')
+      + '</div><div style="text-align:right">' + (TAG[r.status] || esc(r.status))
+      + (r.status === 'returned' ? '<div style="margin-top:6px"><button class="mini" onclick="fixReport(' + r.id + ')">Fix &amp; resend</button></div>' : '') + '</div></div>';
+  }).join('');
+}
+function renderQueue() {
+  qAll().then(function (q) {
+    q = q.filter(function (x) { return x.user === (S.user && S.user.username) && x.state !== 'done'; });
+    if (!q.length) { $('#qbox').innerHTML = ''; return; }
+    $('#qbox').innerHTML = '<div class="card"><h2 style="margin:0 0 4px">Not sent yet (' + q.length + ')</h2><div class="small muted">They send by themselves when there is signal. Keep the app open or open it again later. / Mopadala ra ni pag naay signal.</div>'
+      + q.map(function (x) {
+        var sent = (x.photos || []).filter(function (p) { return p.sent; }).length, tot = (x.photos || []).length;
+        var st = !x.id ? 'Waiting for signal' : 'Sending photos ' + sent + ' / ' + tot;
+        return '<div class="item"><div class="grow"><div class="t">' + (x.kind === 'vendo' ? 'Vendo · ' : 'PPPoE · ') + esc(x.title) + '</div><div class="s">' + esc(x.created) + (x.error ? ' · ' + esc(x.error) : '') + '</div></div><span class="tag q">' + st + '</span></div>';
+      }).join('') + '<button class="btn" style="margin-top:8px" onclick="sync(true)">Try sending now</button></div>';
+  });
+}
+
+// ===================================================================== form
+function fieldHtml(f, v) {
+  var k = f[0], label = f[1], type = f[2], req = f[3];
+  var lab = '<label>' + esc(label) + (req ? ' <span class="req">*</span>' : '');
+  var val = v == null ? '' : esc(v);
+  if (type === 'area') return lab + '<input name="' + k + '" list="dl-area" value="' + val + '" ' + (req ? 'data-req="1"' : '') + ' autocomplete="off"></label>';
+  if (type === 'plan') return lab + '<input name="' + k + '" list="dl-plan" value="' + val + '" data-req="1" autocomplete="off" placeholder="e.g. 20 Mbps"></label>';
+  if (type === 'area-text') return lab + '<textarea name="' + k + '">' + val + '</textarea></label>';
+  var it = type === 'num' ? 'type="text" inputmode="numeric" pattern="[0-9]*"' : type === 'money' ? 'type="text" inputmode="decimal"' : type === 'tel' ? 'type="tel"' : type === 'date' ? 'type="date"' : 'type="text"';
+  return lab + '<input name="' + k + '" ' + it + ' value="' + val + '" ' + (req ? 'data-req="1"' : '') + (k === 'phone' ? ' placeholder="09xx xxx xxxx"' : '') + '></label>';
+}
+function openForm(kind, prefill, ref, note) {
+  S.kind = kind; S.ref = ref || uuid(); S.photos = []; S.gps = null;
+  $('#fTitle').textContent = (ref ? 'Fix: ' : 'New ') + (kind === 'vendo' ? 'Vendo (VLAN ID)' : 'Subscriber (PPPoE)');
+  $('#fReturned').innerHTML = note ? '<div class="note" style="margin-bottom:10px"><b>Office note:</b> ' + esc(note) + '</div>' : '';
+  var d = prefill || { install_date: today(), area: localStorage.getItem('sfi_area') || '' };
+  var opt = FIELDS[kind].filter(function (f) { return !f[3]; });
+  $('#fFields').innerHTML = FIELDS[kind].filter(function (f) { return f[3]; }).map(function (f) { return fieldHtml(f, d[f[0]]); }).join('')
+    + '<datalist id="dl-area">' + AREAS.map(function (a) { return '<option value="' + esc(a) + '">'; }).join('') + '</datalist>'
+    + '<datalist id="dl-plan">' + PLANS.map(function (a) { return '<option value="' + esc(a) + '">'; }).join('') + '</datalist>';
+  $('#fMore').innerHTML = opt.map(function (f) { return fieldHtml(f, d[f[0]]); }).join('');
+  $('#fMoreBox').open = !!(prefill && opt.some(function (f) { return f[0] !== 'install_date' && d[f[0]]; }));
+  S.minPhotos = ref ? 0 : 1;   // a fix may keep the photos already sent
+  renderPhotos(); msg('#fmsg'); show('s-form'); startGps(false);
+}
+function fixReport(id) {
+  var r = S.mine.find(function (x) { return x.id === id; }); if (!r) return;
+  openForm(r.kind, r.data, r.ref, r.note);
+  if (r.lat && r.lng) { S.gps = { lat: r.lat, lng: r.lng, acc: r.acc, at: null, old: true }; showGps(); }
+}
+function renderPhotos() {
+  $('#photos').innerHTML = SLOTS[S.kind].map(function (name, i) {
+    var p = S.photos[i];
+    return '<div class="ph' + (p ? ' has' : '') + '">' + (p ? '<img src="data:image/jpeg;base64,' + p.data + '" alt=""><button type="button" class="x" onclick="dropPhoto(' + i + ')">×</button>' : '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg>')
+      + '<span class="lbl">' + esc(name) + (p ? ' · ' + Math.round(p.bytes / 1024) + ' KB' : '') + '</span>'
+      + (p ? '' : '<input type="file" accept="image/*" capture="environment" onchange="takePhoto(' + i + ', this)">') + '</div>';
+  }).join('');
+}
+function dropPhoto(i) { S.photos[i] = null; renderPhotos(); }
+function takePhoto(i, input) {
+  var f = input.files && input.files[0]; if (!f) return;
+  shrink(f).then(function (p) { p.name = SLOTS[S.kind][i].replace(/[^A-Za-z]+/g, '-').replace(/-$/, '').toLowerCase(); S.photos[i] = p; renderPhotos(); msg('#fmsg'); })
+    .catch(function () { msg('#fmsg', 'bad', 'Could not read that photo — try again.'); });
+}
+// make a phone photo small: longest side 1600 px, JPEG quality 0.72
+function shrink(file) {
+  return new Promise(function (res, rej) {
+    var img = new Image(), url = URL.createObjectURL(file);
+    img.onload = function () {
+      var w = img.naturalWidth, h = img.naturalHeight, m = Math.max(w, h), s = m > 1600 ? 1600 / m : 1;
+      var c = document.createElement('canvas'); c.width = Math.round(w * s); c.height = Math.round(h * s);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      var data = c.toDataURL('image/jpeg', 0.72).split(',')[1];
+      res({ data: data, bytes: Math.round(data.length * 3 / 4) });
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); rej(new Error('bad image')); };
+    img.src = url;
+  });
+}
+// ---- GPS: watch up to 45 s and keep the most accurate fix
+function startGps(force) {
+  if (!navigator.geolocation) { S.gpsErr = 'This phone has no GPS in the browser.'; showGps(); return; }
+  if (S.gps && S.gps.old && !force) return;
+  stopGps(); if (force) S.gps = null; S.gpsErr = null; showGps();
+  S.watch = navigator.geolocation.watchPosition(function (p) {
+    var c = p.coords;
+    if (!S.gps || S.gps.old || c.accuracy < S.gps.acc) { S.gps = { lat: c.latitude, lng: c.longitude, acc: Math.round(c.accuracy), at: new Date(p.timestamp).toISOString() }; showGps(); }
+    if (c.accuracy <= 15) stopGps();
+  }, function (e) { S.gpsErr = e.code === 1 ? 'Location is blocked — allow Location for this app in the phone settings.' : 'No GPS fix yet — go outside / near the window.'; showGps(); },
+  { enableHighAccuracy: true, maximumAge: 0, timeout: 45000 });
+  setTimeout(stopGps, 45000);
+}
+function stopGps() { if (S.watch != null && navigator.geolocation) navigator.geolocation.clearWatch(S.watch); S.watch = null; }
+function showGps() {
+  var el = $('#gps'), g = S.gps;
+  el.className = 'gps' + (g ? (g.acc <= 50 ? ' ok' : '') : (S.gpsErr ? ' bad' : ''));
+  $('#gpsTxt').innerHTML = g ? '📍 ' + g.lat.toFixed(6) + ', ' + g.lng.toFixed(6) + ' <span style="font-weight:500">(±' + g.acc + ' m' + (g.old ? ', from before' : '') + ')</span>' + (g.acc > 50 ? '<br><span style="font-weight:500">Not exact yet — wait or tap Get again.</span>' : '')
+    : esc(S.gpsErr || 'Getting location… / Gakuha sa location…');
+}
+function readForm() {
+  var d = {}, miss = [];
+  FIELDS[S.kind].forEach(function (f) {
+    var el = $('#f [name="' + f[0] + '"]'); var v = (el.value || '').trim(); if (v) d[f[0]] = v;
+    if (f[3] && !v) miss.push(f[1]);
+  });
+  if (d.area) localStorage.setItem('sfi_area', d.area);
+  return { d: d, miss: miss };
+}
+function submitForm(ev) {
+  if (ev) ev.preventDefault();
+  var r = readForm();
+  if (r.miss.length) return msg('#fmsg', 'bad', 'Please fill in: ' + r.miss.join(', '));
+  if (S.kind === 'vendo' && !/^\d{1,4}$/.test(r.d.vlan || '') ) return msg('#fmsg', 'bad', 'VLAN ID must be a number.');
+  if (!S.gps) return msg('#fmsg', 'bad', 'GPS location is required — wait for it or tap Get again. / Kinahanglan ang GPS.');
+  var photos = S.photos.filter(Boolean);
+  if (photos.length < S.minPhotos) return msg('#fmsg', 'bad', 'Add at least 1 photo. / Butangi og bisan 1 ka photo.');
+  var title = S.kind === 'vendo' ? 'VLAN ' + r.d.vlan + ' · ' + r.d.owner_name : r.d.sub_name + ' · ' + r.d.plan;
+  var item = { ref: S.ref, user: S.user.username, kind: S.kind, data: r.d, gps: S.gps, title: title, created: new Date().toLocaleString(),
+               photos: photos.map(function (p) { return { name: p.name, data: p.data, bytes: p.bytes, sent: false }; }), state: 'new', id: null, ticket: null };
+  qPut(item).then(function () { stopGps(); goHome(); msg('#qbox', 'ok', 'Saved. Sending… / Gi-save. Gipadala na…'); setTimeout(renderQueue, 1500); });
+}
+
+// ===================================================================== sending (report first, then photos)
+function b64sha(b64) {
+  if (!crypto.subtle) return Promise.resolve('');
+  var bin = atob(b64), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  return crypto.subtle.digest('SHA-256', u).then(function (h) { return Array.from(new Uint8Array(h), function (x) { return x.toString(16).padStart(2, '0'); }).join(''); });
+}
+function sendOne(x) {
+  var left = x.photos.filter(function (p) { return !p.sent; });
+  var step = Promise.resolve();
+  if (!x.id || (left.length && !x.ticket)) {
+    step = rpc('installer_submit', { p_token: S.token, p_ref: x.ref, p_kind: x.kind, p_data: x.data, p_lat: x.gps.lat, p_lng: x.gps.lng, p_acc: x.gps.acc,
+                                     p_gps_at: x.gps.at, p_photos: left.length }, 30000)
+      .then(function (j) { x.id = j.id; x.ticket = j.ticket; x.status = j.status; x.error = null; if (!j.ticket) left.forEach(function (p) { p.sent = true; p.skipped = true; }); return qPut(x); });
+  }
+  return step.then(function () {
+    var chain = Promise.resolve();
+    x.photos.forEach(function (p) {
+      chain = chain.then(function () {
+        if (p.sent) return;
+        return b64sha(p.data).then(function (sha) {
+          return fetch(CFG.gas, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'putPhoto', ticket: x.ticket, name: p.name, data: p.data, sha256: sha }) })
+            .then(function (r) { return r.json(); })
+            .then(function (j) {
+              if (j && j.ok) { p.sent = true; p.data = ''; return qPut(x); }
+              var e = String(j && j.error || 'photo not saved');
+              if (/already in/i.test(e)) { p.sent = true; p.data = ''; return qPut(x); }          // it landed on an earlier try
+              if (/ticket not valid/i.test(e)) { x.ticket = null; return qPut(x).then(function () { var e2 = new Error('getting a new photo ticket'); e2.server = true; throw e2; }); }
+              var e3 = new Error(e); e3.server = true; throw e3;
+            });
+        });
+      });
+    });
+    return chain;
+  }).then(function () {
+    if (x.photos.every(function (p) { return p.sent; })) { x.state = 'done'; return qDel(x.ref); }
+  });
+}
+function sync(byHand) {
+  if (S.syncing || !S.token) return;
+  if (!navigator.onLine) { if (byHand) msg('#qbox', 'warn', 'Still no signal.'); return; }
+  S.syncing = true;
+  qAll().then(function (q) {
+    q = q.filter(function (x) { return x.user === S.user.username && x.state !== 'done'; });
+    var chain = Promise.resolve(), sent = 0;
+    q.forEach(function (x) {
+      chain = chain.then(function () { return sendOne(x).then(function () { sent++; }); })
+        .catch(function (e) {
+          if (isLoggedOut(e)) throw e;
+          x.error = e.server ? e.message : 'no signal'; return qPut(x);
+        });
+    });
+    return chain.then(function () { if (sent) loadMine(); });
+  }).catch(function (e) { if (isLoggedOut(e)) forceLogin(); })
+    .finally(function () { S.syncing = false; if (!$('#s-home').classList.contains('hide')) renderQueue(); });
+}
+function netState() { $('#net').textContent = navigator.onLine ? 'online' : 'no signal'; if (navigator.onLine) sync(); }
+window.addEventListener('online', netState); window.addEventListener('offline', netState);
+setInterval(function () { if (navigator.onLine) sync(); }, 30000);
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && S.token) { sync(); if (!$('#s-home').classList.contains('hide')) loadMine(); } });
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function () {});
+netState(); start();
+</script>
+</body>
+</html>
