@@ -1,5 +1,5 @@
 // SPAWN Installer — keeps the app itself on the phone so it opens with no signal (reports wait in the phone's storage).
-var CACHE = 'spawn-installer-v1';
+var CACHE = 'spawn-installer-v2';
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(['./', 'index.html', 'manifest.webmanifest', 'icon.svg']); })); self.skipWaiting(); });
 self.addEventListener('activate', function (e) { e.waitUntil(caches.keys().then(function (k) { return Promise.all(k.filter(function (n) { return n !== CACHE; }).map(function (n) { return caches.delete(n); })); })); self.clients.claim(); });
 self.addEventListener('fetch', function (e) {

@@ -48,6 +48,11 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--brand2);border-c
 .tag{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap}
 .tag.wait{background:var(--infosoft);color:var(--info)} .tag.ok{background:var(--soft);color:var(--brand)} .tag.ret{background:var(--badsoft);color:var(--bad)} .tag.q{background:var(--warnsoft);color:var(--warn)}
 .note{margin-top:6px;padding:8px 10px;border-radius:9px;background:var(--badsoft);color:var(--bad);font-size:13px}
+.act{margin:0 0 10px;padding:10px;border-radius:10px;border:2px solid var(--brand);background:var(--soft)}
+.act-h{font-weight:800;font-size:14px;margin-bottom:6px;color:var(--brand)}
+.act-row{display:flex;align-items:center;gap:6px;margin:4px 0;flex-wrap:wrap}
+.act-k{font-size:12px;color:var(--muted);min-width:78px}
+.act-v{font-size:19px;font-weight:800;letter-spacing:.3px;padding:2px 6px;border-radius:6px;flex:1;min-width:0;word-break:break-all}
 .mini{padding:7px 11px;border-radius:9px;border:1px solid var(--line);background:#fff;font:inherit;font-size:13px;font-weight:700}
 .bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));z-index:6}
 .bar .in{max-width:560px;margin:0 auto;display:flex;gap:10px}
@@ -127,12 +132,12 @@ var CFG = Object.assign({
   key: 'sb_publishable_6awKphVxEip_tu2Xi4uKRw_gWiaR80m',
   gas: 'https://script.google.com/macros/s/AKfycbwHberzZzp_V7ERqk57njS_6ITC99cSnDsaq3-s-1Aqw2KcdUEnleYUKIS8DsPEANJHEQ/exec'
 }, window.SFI_CFG || {});
-var APP_VERSION = 'installer-1.0';
+var APP_VERSION = 'installer-1.1';
 var AREAS = ['Dipolog', 'Dapitan', 'Sindangan', 'Sinaman', 'Roxas', 'Polanco', 'Minaog', 'Gulayon / Igot', 'Katipunan'];
 var PLANS = ['10 Mbps', '15 Mbps', '20 Mbps', '25 Mbps', '30 Mbps', '50 Mbps', '100 Mbps'];
 var FIELDS = {
   vendo: [
-    ['area', 'Area', 'area', 1], ['vlan', 'VLAN ID', 'num', 1], ['owner_name', 'Site owner name', 'text', 1], ['phone', 'Owner phone', 'tel', 1],
+    ['area', 'Area', 'area', 1], ['owner_name', 'Site owner name', 'text', 1], ['phone', 'Owner phone', 'tel', 1],
     ['address', 'Address (Purok, Barangay)', 'text', 1], ['landmark', 'Landmark', 'text', 0], ['onu_serial', 'ONU serial / MAC', 'text', 0],
     ['board_mac', 'Board MAC (if known)', 'text', 0], ['free_mac', 'Owner free device MAC (if any)', 'text', 0],
     ['install_date', 'Install date', 'date', 0], ['notes', 'Notes (cable, materials, problems)', 'area-text', 0]],
@@ -224,10 +229,41 @@ function renderMine() {
     return '<div class="item"><div class="grow"><div class="t">' + (r.kind === 'vendo' ? 'Vendo · ' : 'PPPoE · ') + esc(r.title) + '</div>'
       + '<div class="s">#' + r.id + ' · ' + esc(r.submitted) + ' · ' + r.photos + ' photo' + (r.photos === 1 ? '' : 's') + '</div>'
       + (r.status === 'returned' && r.note ? '<div class="note"><b>Office:</b> ' + esc(r.note) + '</div>' : '')
+      + (r.status === 'waiting' ? '<div class="s">The office gives the ' + (r.kind === 'vendo' ? 'VLAN ID' : 'PPPoE login') + ' here after checking. / Diri mogawas ang ' + (r.kind === 'vendo' ? 'VLAN ID' : 'PPPoE login') + ' human ma-confirm.</div>' : '')
       + '</div><div style="text-align:right">' + (TAG[r.status] || esc(r.status))
-      + (r.status === 'returned' ? '<div style="margin-top:6px"><button class="mini" onclick="fixReport(' + r.id + ')">Fix &amp; resend</button></div>' : '') + '</div></div>';
+      + (r.status === 'returned' ? '<div style="margin-top:6px"><button class="mini" onclick="fixReport(' + r.id + ')">Fix &amp; resend</button></div>' : '') + '</div></div>'
+      + actCard(r);
   }).join('');
 }
+// v1.1: the office's activation (cloud v7.2) — shown only on a CONFIRMED report of this installer
+function actCard(r) {
+  var a = r.activation; if (!a || !a.details) return '';
+  var d = a.details, rows;
+  function row(label, val, secret) {
+    var id = 'v' + r.id + label.replace(/\W/g, '');
+    return '<div class="act-row"><span class="act-k">' + label + '</span><span class="act-v" id="' + id + '"' + (secret ? ' data-secret="' + esc(val) + '">••••••••' : '>' + esc(val)) + '</span>'
+      + (secret ? '<button class="mini" onclick="actShow(\'' + id + '\')">Show</button>' : '')
+      + '<button class="mini" onclick="actCopy(\'' + id + '\')">Copy</button></div>';
+  }
+  if (a.kind === 'pppoe') rows = row('PPPoE user', d.user) + row('Password', d.password || '', true) + row('VLAN ID', String(d.vlan || ''));
+  else rows = row('VLAN ID', String(d.vlan || ''));
+  return '<div class="act"><div class="act-h">Activate the ONU / I-activate ang ONU</div>' + rows
+    + '<div class="s">' + esc(a.router || '') + (d.line ? ' · ' + esc(d.line) : '') + (a.kind === 'pppoe' && d.profile ? ' · ' + esc(d.profile) : '') + '</div></div>';
+}
+function actShow(id) { var el = document.getElementById(id); if (!el) return; el.textContent = el.textContent.indexOf('•') === 0 ? el.getAttribute('data-secret') : '••••••••'; }
+function actCopy(id) {
+  var el = document.getElementById(id); if (!el) return;
+  var v = el.getAttribute('data-secret') || el.textContent;
+  var done = function () { el.style.background = 'var(--soft)'; setTimeout(function () { el.style.background = ''; }, 700); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(done, function () { prompt('Copy:', v); });
+  else prompt('Copy:', v);
+}
+// while a report waits for the office, look again every 30 s (only on the home screen, only when online)
+setInterval(function () {
+  if (!S.token || !navigator.onLine || document.hidden) return;
+  var home = document.getElementById('s-home'); if (!home || home.classList.contains('hide')) return;
+  if ((S.mine || []).some(function (r) { return r.status === 'waiting'; })) loadMine();
+}, 30000);
 function renderQueue() {
   qAll().then(function (q) {
     q = q.filter(function (x) { return x.user === (S.user && S.user.username) && x.state !== 'done'; });
@@ -333,11 +369,10 @@ function submitForm(ev) {
   if (ev) ev.preventDefault();
   var r = readForm();
   if (r.miss.length) return msg('#fmsg', 'bad', 'Please fill in: ' + r.miss.join(', '));
-  if (S.kind === 'vendo' && !/^\d{1,4}$/.test(r.d.vlan || '') ) return msg('#fmsg', 'bad', 'VLAN ID must be a number.');
   if (!S.gps) return msg('#fmsg', 'bad', 'GPS location is required — wait for it or tap Get again. / Kinahanglan ang GPS.');
   var photos = S.photos.filter(Boolean);
   if (photos.length < S.minPhotos) return msg('#fmsg', 'bad', 'Add at least 1 photo. / Butangi og bisan 1 ka photo.');
-  var title = S.kind === 'vendo' ? 'VLAN ' + r.d.vlan + ' · ' + r.d.owner_name : r.d.sub_name + ' · ' + r.d.plan;
+  var title = S.kind === 'vendo' ? 'New vendo · ' + r.d.owner_name : r.d.sub_name + ' · ' + r.d.plan;
   var item = { ref: S.ref, user: S.user.username, kind: S.kind, data: r.d, gps: S.gps, title: title, created: new Date().toLocaleString(),
                photos: photos.map(function (p) { return { name: p.name, data: p.data, bytes: p.bytes, sent: false }; }), state: 'new', id: null, ticket: null };
   qPut(item).then(function () { stopGps(); goHome(); msg('#qbox', 'ok', 'Saved. Sending… / Gi-save. Gipadala na…'); setTimeout(renderQueue, 1500); });
