@@ -123,7 +123,6 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--brand2);border-c
         <h3>Photos <span style="color:var(--bad)">*</span></h3>
         <div class="photos" id="photos"></div>
         <div class="small muted" style="margin-top:6px">At least 1 photo. Photos are made small before sending.</div>
-        <details id="fMoreBox" style="margin-top:14px"><summary style="font-weight:700;padding:8px 0">More details (optional) — landmark, ONU serial, notes…</summary><div id="fMore" style="margin-top:8px"></div></details>
         <div id="fmsg"></div>
       </form>
     </div>
@@ -143,21 +142,26 @@ var CFG = Object.assign({
   key: 'sb_publishable_6awKphVxEip_tu2Xi4uKRw_gWiaR80m',
   gas: 'https://script.google.com/macros/s/AKfycbwHberzZzp_V7ERqk57njS_6ITC99cSnDsaq3-s-1Aqw2KcdUEnleYUKIS8DsPEANJHEQ/exec'
 }, window.SFI_CFG || {});
-var APP_VERSION = 'installer-1.4';
+var APP_VERSION = 'installer-1.5';
 var AREAS = ['Dipolog', 'Dapitan', 'Sindangan', 'Sinaman', 'Roxas', 'Polanco', 'Minaog', 'Gulayon / Igot', 'Katipunan'];
 var PLANS = ['10 Mbps', '15 Mbps', '20 Mbps', '25 Mbps', '30 Mbps', '50 Mbps', '100 Mbps'];
+var SERVERS = ['Spawnfi-Dicayas', 'Spawnfi-Dapitan', 'Spawnfi-Sinaman', 'Spawnfi-Sindangan'];
+var BILLS = { 20: 1000, 50: 1500, 100: 2000 };                   // owner's plans: Monthly Bill filled in when a Plan is picked (editable)
+// [key, label, type, required] — shown in this order, nothing folded away (v1.5)
 var FIELDS = {
   vendo: [
-    ['area', 'Area', 'area', 1], ['owner_name', 'Site owner name', 'text', 1], ['phone', 'Owner phone', 'tel', 1],
-    ['address', 'Address (Purok, Barangay)', 'text', 1], ['landmark', 'Landmark', 'text', 0], ['onu_serial', 'ONU serial / MAC', 'text', 0],
+    ['area', 'Area', 'area', 1], ['owner_name', 'Site owner name', 'text', 1], ['address', 'Address (Purok, Barangay)', 'text', 1],
+    ['landmark', 'Landmark', 'text', 0], ['phone', 'Owner phone', 'tel', 1], ['server', 'Server', 'server', 1],
     ['board_mac', 'Board MAC (if known)', 'text', 0], ['free_mac', 'Owner free device MAC (if any)', 'text', 0],
-    ['install_date', 'Install date', 'date', 0], ['notes', 'Notes (cable, materials, problems)', 'area-text', 0]],
+    ['companion', 'Companion installer(s)', 'text', 0], ['install_date', 'Date Installed', 'date', 1],
+    ['notes', 'Notes', 'area-text', 0]],
   pppoe: [
-    ['area', 'Area', 'area', 1], ['sub_name', 'Subscriber name', 'text', 1], ['phone', 'Subscriber phone', 'tel', 1],
-    ['address', 'Address (Purok, Barangay)', 'text', 1], ['landmark', 'Landmark', 'text', 0], ['plan', 'Plan', 'plan', 1],
-    ['fee_paid', 'Installation fee (₱)', 'money', 1],
-    ['pppoe_user', 'PPPoE username', 'text', 0], ['onu_serial', 'ONU serial / MAC', 'text', 0],
-    ['install_date', 'Install date', 'date', 0], ['notes', 'Notes (cable, materials, problems)', 'area-text', 0]]
+    ['area', 'Area', 'area', 1], ['sub_name', 'Subscriber name', 'text', 1], ['address', 'Address (Purok, Barangay)', 'text', 1],
+    ['landmark', 'Landmark', 'text', 0], ['facebook', 'Facebook', 'text', 0], ['email', 'Email', 'email', 0],
+    ['phone', 'Subscriber phone', 'tel', 1], ['server', 'Server', 'server', 1], ['pppoe_user', 'PPPoE Username', 'text', 0],
+    ['fee_paid', 'Installation Fee (₱)', 'money', 1], ['monthly_bill', 'Monthly Bill (₱)', 'money', 1], ['plan', 'Plan', 'plan', 1],
+    ['companion', 'Companion installer(s)', 'text', 0], ['install_date', 'Date Installed', 'date', 1],
+    ['notes', 'Notes', 'area-text', 0]]
 };
 var SLOTS = { vendo: ['Vendo / site', 'ONU / box', 'Owner / form', 'Extra'], pppoe: ['House / site', 'ONU / modem', 'Owner / form', 'Extra'] };
 
@@ -292,25 +296,34 @@ function renderQueue() {
 // ===================================================================== form
 function fieldHtml(f, v) {
   var k = f[0], label = f[1], type = f[2], req = f[3];
-  var lab = '<label>' + esc(label) + (req ? ' <span class="req">*</span>' : '');
+  var lab = '<label>' + esc(label) + (req ? ' <span class="req">*</span>' : type === 'me' ? '' : ' <span style="font-weight:500">(optional)</span>');
   var val = v == null ? '' : esc(v);
+  if (type === 'me') return lab + '<input value="' + esc((S.user && (S.user.name || S.user.username)) || '') + '" readonly style="background:var(--bg)"></label>';
+  if (type === 'server') return lab + '<select name="' + k + '" data-req="1"><option value="">Select server / Pilia</option>'
+    + SERVERS.map(function (x) { return '<option' + (String(v || '').toLowerCase() === x.toLowerCase() ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select></label>';
   if (type === 'area') return lab + '<input name="' + k + '" list="dl-area" value="' + val + '" ' + (req ? 'data-req="1"' : '') + ' autocomplete="off"></label>';
-  if (type === 'plan') return lab + '<input name="' + k + '" list="dl-plan" value="' + val + '" data-req="1" autocomplete="off" placeholder="e.g. 20 Mbps"></label>';
-  if (type === 'area-text') return lab + '<textarea name="' + k + '">' + val + '</textarea></label>';
-  var it = type === 'num' ? 'type="text" inputmode="numeric" pattern="[0-9]*"' : type === 'money' ? 'type="text" inputmode="decimal"' : type === 'tel' ? 'type="tel"' : type === 'date' ? 'type="date"' : 'type="text"';
-  return lab + '<input name="' + k + '" ' + it + ' value="' + val + '" ' + (req ? 'data-req="1"' : '') + (k === 'phone' ? ' placeholder="09xx xxx xxxx"' : type === 'money' ? ' placeholder="e.g. 1500 (0 if free)"' : '') + '></label>';
+  if (type === 'plan') return lab + '<input name="' + k + '" list="dl-plan" value="' + val + '" data-req="1" autocomplete="off" placeholder="e.g. 20 Mbps" onchange="planBill(this)"></label>';
+  if (type === 'area-text') return lab + '<textarea name="' + k + '" placeholder="Cable used, materials, problems…">' + val + '</textarea></label>';
+  var it = type === 'num' ? 'type="text" inputmode="numeric" pattern="[0-9]*"' : type === 'money' ? 'type="text" inputmode="decimal"' : type === 'tel' ? 'type="tel"' : type === 'date' ? 'type="date"' : type === 'email' ? 'type="email" autocapitalize="off"' : 'type="text"';
+  var ph = { phone: '09xx xxx xxxx', fee_paid: 'e.g. 2000 (0 if free)', monthly_bill: 'e.g. 1000', companion: 'Full name of who worked with you (empty if alone)',
+    facebook: 'Facebook name or link', email: 'name@gmail.com', pppoe_user: 'e.g. Juan.Delacruz' }[k];
+  return lab + '<input name="' + k + '" ' + it + ' value="' + val + '" ' + (req ? 'data-req="1"' : '') + (ph ? ' placeholder="' + esc(ph) + '"' : '') + '></label>';
+}
+function planBill(el) {
+  var b = BILLS[parseInt(String(el.value).replace(/[^\d]/g, ''), 10)], m = $('#f [name="monthly_bill"]');
+  if (b && m && !m.value.trim()) m.value = b;
 }
 function openForm(kind, prefill, ref, note) {
   S.kind = kind; S.ref = ref || uuid(); S.photos = []; S.gps = null;
   $('#fTitle').textContent = (ref ? 'Fix: ' : 'New ') + (kind === 'vendo' ? 'Vendo (VLAN ID)' : 'Subscriber (PPPoE)');
   $('#fReturned').innerHTML = note ? '<div class="note" style="margin-bottom:10px"><b>Office note:</b> ' + esc(note) + '</div>' : '';
-  var d = prefill || { install_date: today(), area: localStorage.getItem('sfi_area') || '' };
-  var opt = FIELDS[kind].filter(function (f) { return !f[3]; });
-  $('#fFields').innerHTML = FIELDS[kind].filter(function (f) { return f[3]; }).map(function (f) { return fieldHtml(f, d[f[0]]); }).join('')
+  var d = prefill || { install_date: today(), area: localStorage.getItem('sfi_area') || '', server: localStorage.getItem('sfi_server') || '',
+                        companion: localStorage.getItem('sfi_companion') || '' };
+  if (!d.install_date) d.install_date = today();
+  // v1.5: every field in one list, in the owner's order (no "More details" fold)
+  $('#fFields').innerHTML = FIELDS[kind].map(function (f) { return fieldHtml(f, d[f[0]]); }).join('')
     + '<datalist id="dl-area">' + AREAS.map(function (a) { return '<option value="' + esc(a) + '">'; }).join('') + '</datalist>'
     + '<datalist id="dl-plan">' + PLANS.map(function (a) { return '<option value="' + esc(a) + '">'; }).join('') + '</datalist>';
-  $('#fMore').innerHTML = opt.map(function (f) { return fieldHtml(f, d[f[0]]); }).join('');
-  $('#fMoreBox').open = !!(prefill && opt.some(function (f) { return f[0] !== 'install_date' && d[f[0]]; }));
   S.minPhotos = ref ? 0 : 1;   // a fix may keep the photos already sent
   renderPhotos(); msg('#fmsg'); show('s-form'); startGps(false);
 }
@@ -532,10 +545,13 @@ function showGps() {
 function readForm() {
   var d = {}, miss = [];
   FIELDS[S.kind].forEach(function (f) {
-    var el = $('#f [name="' + f[0] + '"]'); var v = (el.value || '').trim(); if (v) d[f[0]] = v;
+    if (f[2] === 'me') return;                                      // the logged-in installer: known from the login
+    var el = $('#f [name="' + f[0] + '"]'); var v = el ? (el.value || '').trim() : ''; if (v) d[f[0]] = v;
     if (f[3] && !v) miss.push(f[1]);
   });
   if (d.area) localStorage.setItem('sfi_area', d.area);
+  localStorage.setItem('sfi_companion', d.companion || '');
+  if (d.server) localStorage.setItem('sfi_server', d.server);
   return { d: d, miss: miss };
 }
 function submitForm(ev) {
@@ -544,6 +560,9 @@ function submitForm(ev) {
   if (r.miss.length) return msg('#fmsg', 'bad', 'Please fill in: ' + r.miss.join(', '));
   if (S.kind === 'pppoe' && !/^\d{1,6}(\.\d{1,2})?$/.test(String(r.d.fee_paid || '').replace(/[,\s₱]/g, ''))) return msg('#fmsg', 'bad', 'Installation fee: numbers only (0 if free). / Numero ra ang installation fee (0 kung libre).');
   if (r.d.fee_paid) r.d.fee_paid = String(r.d.fee_paid).replace(/[,\s₱]/g, '');
+  if (S.kind === 'pppoe' && !/^\d{1,6}(\.\d{1,2})?$/.test(String(r.d.monthly_bill || '').replace(/[,\s₱]/g, ''))) return msg('#fmsg', 'bad', 'Monthly Bill: numbers only, e.g. 1000. / Numero ra ang Monthly Bill.');
+  if (r.d.monthly_bill) r.d.monthly_bill = String(r.d.monthly_bill).replace(/[,\s₱]/g, '');
+  if (r.d.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(r.d.email)) return msg('#fmsg', 'bad', 'Email looks wrong — check it or leave it empty. / Sayop ang email.');
   if (!S.gps) return msg('#fmsg', 'bad', 'GPS location is required — wait for it or tap Get again. / Kinahanglan ang GPS.');
   var photos = S.photos.filter(Boolean);
   if (photos.length < S.minPhotos) return msg('#fmsg', 'bad', 'Add at least 1 photo. / Butangi og bisan 1 ka photo.');
