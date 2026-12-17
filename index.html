@@ -35,6 +35,12 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--brand2);border-c
 .gps{display:flex;align-items:center;gap:10px;padding:12px;border-radius:12px;background:var(--warnsoft);color:var(--warn);font-weight:600;font-size:14px}
 .gps.ok{background:var(--soft);color:var(--brand)} .gps.bad{background:var(--badsoft);color:var(--bad)}
 .gps .t{flex:1;min-width:0} .gps .h{display:block;font-weight:500;font-size:12.5px;margin-top:3px}
+.loc{margin:0 0 12px;padding:12px;border-radius:12px;font-size:14px;background:var(--infosoft);color:var(--info)}
+.loc.ok{background:var(--soft);color:var(--brand)} .loc.bad{background:var(--badsoft);color:var(--bad)} .loc.warn{background:var(--warnsoft);color:var(--warn)}
+.loc b{display:block;font-size:15px;margin-bottom:4px} .loc ol{margin:6px 0 0 18px;padding:0} .loc li{margin:3px 0}
+.loc .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.loc .lbtn{display:inline-block;width:auto;padding:10px 14px;border-radius:10px;border:0;color:inherit;background:currentColor;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
+.loc .lbtn span{color:#fff}
 .iab{margin:0 0 12px;padding:12px;border-radius:12px;background:var(--badsoft);color:var(--bad);font-size:14px;font-weight:600}
 .iab a,.iab button{display:inline-block;margin-top:8px;padding:9px 14px;border-radius:10px;background:var(--bad);color:#fff;text-decoration:none;font:inherit;font-weight:700;border:0}
 .gps button{margin-left:auto;padding:8px 12px;border-radius:9px;border:1px solid currentColor;background:#fff;color:inherit;font:inherit;font-size:13px;font-weight:700}
@@ -76,6 +82,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--brand2);border-c
 
 <main>
   <div id="iab" class="iab hide"></div>
+  <div id="loc" class="loc hide"></div>
   <!-- LOGIN -->
   <section id="s-login" class="hide">
     <div class="card">
@@ -136,7 +143,7 @@ var CFG = Object.assign({
   key: 'sb_publishable_6awKphVxEip_tu2Xi4uKRw_gWiaR80m',
   gas: 'https://script.google.com/macros/s/AKfycbwHberzZzp_V7ERqk57njS_6ITC99cSnDsaq3-s-1Aqw2KcdUEnleYUKIS8DsPEANJHEQ/exec'
 }, window.SFI_CFG || {});
-var APP_VERSION = 'installer-1.3';
+var APP_VERSION = 'installer-1.4';
 var AREAS = ['Dipolog', 'Dapitan', 'Sindangan', 'Sinaman', 'Roxas', 'Polanco', 'Minaog', 'Gulayon / Igot', 'Katipunan'];
 var PLANS = ['10 Mbps', '15 Mbps', '20 Mbps', '25 Mbps', '30 Mbps', '50 Mbps', '100 Mbps'];
 var FIELDS = {
@@ -360,6 +367,113 @@ function copyLink() {
   (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { b.textContent = 'Copied ✓ — paste it in Safari'; },
     function () { b.outerHTML = '<div style="margin-top:8px;user-select:all;word-break:break-all">' + esc(u) + '</div>'; });
 }
+// ---- v1.4: location check on open. The app asks the browser for location by itself as soon as it opens (the
+// browser's own "Allow location?" — Chrome also asks the phone for its own permission first if needed). Nothing of
+// ours shows while all is well; an inline card (no pop-up) appears ONLY when there is a problem: blocked, allowed but
+// no location, or a browser that is not Chrome — with the exact steps for THIS browser and THIS phone brand.
+var LOC = { state: 'unknown', busy: false, err: null, model: '', done: false };
+function browserName() {
+  var u = navigator.userAgent || '';
+  if (inAppBrowser()) return 'Messenger';
+  if (/VivoBrowser/i.test(u)) return 'vivo Browser';
+  if (/SamsungBrowser/i.test(u)) return 'Samsung Internet';
+  if (/MiuiBrowser|XiaoMi/i.test(u)) return 'Mi Browser';
+  if (/HeyTapBrowser|OppoBrowser|HuaweiBrowser|UCBrowser/i.test(u)) return 'phone browser';
+  if (/EdgA/i.test(u)) return 'Edge'; if (/OPR|Opera/i.test(u)) return 'Opera'; if (/Firefox/i.test(u)) return 'Firefox';
+  if (/iPhone|iPad/i.test(u)) return /CriOS/.test(u) ? 'Chrome (iPhone)' : 'Safari';
+  if (/Chrome\//.test(u)) return 'Chrome';
+  return 'browser';
+}
+function phoneBrand() {
+  var m = ((LOC.model || '') + ' ' + (navigator.userAgent || ''));
+  if (/iPhone|iPad/i.test(m)) return 'iphone';
+  if (/vivo|\bV2\d{3}|\bI2\d{3}/i.test(m)) return 'vivo';
+  if (/SM-|Samsung|Galaxy/i.test(m)) return 'samsung';
+  if (/CPH\d|OPPO|RMX\d|realme/i.test(m)) return 'oppo';
+  if (/Redmi|Xiaomi|POCO|\bM2\d{3}|\b2\d{3}[A-Z0-9]{4,}/i.test(m)) return 'xiaomi';
+  if (/Infinix|TECNO|itel/i.test(m)) return 'transsion';
+  return 'android';
+}
+function phoneSteps() {
+  var b = phoneBrand(), br = browserName(), app = /^Chrome/.test(br) || br === 'Safari' || br === 'Messenger' ? 'Chrome' : br.replace('vivo Browser', 'Browser');
+  return ({
+    vivo: 'Settings → Apps & permissions → Permission management → Location → Chrome → Allow only while using the app',
+    samsung: 'Settings → Apps → Chrome → Permissions → Location → Allow only while using the app',
+    oppo: 'Settings → Apps → App management → Chrome → Permissions → Location → Allow only while using the app',
+    xiaomi: 'Settings → Apps → Manage apps → Chrome → App permissions → Location → Allow only while using the app',
+    transsion: 'Settings → Apps → Chrome → Permissions → Location → Allow only while using the app',
+    android: 'Settings → Apps → Chrome → Permissions → Location → Allow only while using the app',
+    iphone: 'Settings → Privacy & Security → Location Services → ON, then Safari Websites → While Using the App'
+  }[b]).replace(/Chrome/g, app);
+}
+function locInit() {
+  if (!navigator.geolocation || inAppBrowser()) return;            // Messenger: the red banner above says what to do
+  try { if (localStorage.getItem('sfi_loc_ok') === '1') LOC.done = true; } catch (e) {}
+  if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
+    navigator.userAgentData.getHighEntropyValues(['model']).then(function (v) { LOC.model = v.model || ''; renderLoc(); }, function () {});
+  }
+  if (navigator.permissions && navigator.permissions.query) {
+    navigator.permissions.query({ name: 'geolocation' }).then(function (st) {
+      LOC.state = st.state; renderLoc();
+      if (st.state === 'prompt') locAsk();                          // not decided yet: the browser asks now, by itself
+      st.onchange = function () { var was = LOC.state; LOC.state = st.state; if (st.state === 'granted') { if (was !== 'granted') locOk(); } else { LOC.done = false; renderLoc(); } };
+    }, function () { locAsk(); });
+  } else locAsk();
+}
+function locAsk() {
+  if (LOC.busy) return;
+  LOC.busy = true; LOC.err = null; renderLoc();
+  navigator.geolocation.getCurrentPosition(function () { LOC.busy = false; locOk(); },
+    function (e) {
+      LOC.busy = false;
+      if (!(e && e.code === 1)) { LOC.err = 'nofix'; renderLoc(); return; }
+      // code 1 = "no": a real Block/Don't allow, or the question was just closed (the permission is then still "prompt")
+      var set = function (state) { LOC.state = state; LOC.err = state === 'prompt' ? 'dismissed' : 'blocked'; renderLoc(); };
+      if (navigator.permissions && navigator.permissions.query) navigator.permissions.query({ name: 'geolocation' }).then(function (st) { set(st.state); }, function () { set('denied'); });
+      else set('denied');
+    },
+    { enableHighAccuracy: false, maximumAge: 300000, timeout: 20000 });
+}
+function locOk() {
+  var fixed = LOC.err || LOC.state === 'denied';                    // it was a problem a moment ago: say it is fixed
+  LOC.err = null; LOC.state = 'granted'; LOC.done = true; LOC.justOk = !!fixed;
+  try { localStorage.setItem('sfi_loc_ok', '1'); } catch (e) {}
+  renderLoc();
+  if (fixed) setTimeout(function () { LOC.justOk = false; renderLoc(); }, 3500);
+}
+function renderLoc() {
+  var el = $('#loc'); if (!el) return;
+  var br = browserName(), chrome = /^Chrome/.test(br) || br === 'Safari';
+  var show = function (cls, html) { el.className = 'loc ' + cls; el.innerHTML = html; };
+  if (LOC.justOk) return show('ok', '<b>✅ Location ready / Andam na ang location</b>This phone gives its location to the app.');
+  var blocked = LOC.state === 'denied' || LOC.err === 'blocked';
+  var android = /Android/i.test(navigator.userAgent || '');
+  var toChrome = android && !chrome ? '<a class="lbtn" href="' + chromeLink() + '"><span>Open in Chrome</span></a>' : '';
+  if (blocked) {
+    var site = br === 'Samsung Internet' ? 'Samsung Internet: ≡ → Settings → Sites and downloads → Site permissions → Location → allow this site'
+      : br === 'Safari' ? 'Safari: tap "aA" → Website Settings → Location → Allow'
+      : 'Chrome: ⋮ → Settings → Site settings → Location → ON, and tap spawnfi.github.io → Allow';
+    return show('bad', '<b>Location is blocked / Naka-block ang location</b>Fix both, then tap Try again:<ol>'
+      + '<li><u>Phone</u> → ' + esc(phoneSteps()) + '</li><li><u>' + esc(site.split(':')[0]) + '</u> →' + esc(site.slice(site.indexOf(':') + 1)) + '</li>'
+      + (!chrome ? '<li>Better: use <u>Chrome</u>, not ' + esc(br) + '.</li>' : '') + '</ol>'
+      + '<div class="row"><button type="button" class="lbtn" onclick="locAsk()"><span>Try again</span></button>' + toChrome + '</div>');
+  }
+  if (LOC.err === 'dismissed') {
+    return show('warn', '<b>Location not allowed yet / Wala pa na-Allow ang location</b>Reports need GPS. Tap Try again, then tap <u>Allow</u> (choose “While using the app”, not “Only this time”).'
+      + '<div class="row"><button type="button" class="lbtn" onclick="locAsk()"><span>Try again</span></button>' + toChrome + '</div>');
+  }
+  if (LOC.err === 'nofix') {
+    return show('warn', '<b>Allowed, but the phone gave no location / Na-allow, pero walay location</b><ol>'
+      + '<li>Turn ON <u>Location</u> on the phone (swipe down → Location).</li>'
+      + '<li>' + (phoneBrand() === 'iphone' ? 'Settings → Privacy & Security → Location Services → ON' : 'Settings → Location → turn ON <u>Google Location Accuracy</u> (vivo: “Improve accuracy”)') + '</li>'
+      + '<li>Check Chrome has location: ' + esc(phoneSteps()) + '</li></ol>'
+      + '<div class="row"><button type="button" class="lbtn" onclick="locAsk()"><span>Try again</span></button>' + toChrome + '</div>');
+  }
+  if (android && !chrome) return show('warn', '<b>You are in ' + esc(br) + ' — use Chrome / Gamita ang Chrome</b>'
+    + 'GPS works best in Chrome. Open the app in Chrome, then make the Home-screen icon from Chrome.'
+    + '<div class="row">' + toChrome + '</div>');
+  el.className = 'loc hide'; el.innerHTML = '';                      // all is well (or the browser is asking right now): show nothing
+}
 function startGps(force) {
   if (!navigator.geolocation) { S.gpsErr = 'none'; S.gpsDone = true; showGps(); return; }
   if (S.gps && S.gps.old && !force) return;
@@ -499,7 +613,7 @@ window.addEventListener('online', netState); window.addEventListener('offline', 
 setInterval(function () { if (navigator.onLine) sync(); }, 30000);
 document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && S.token) { sync(); if (!$('#s-home').classList.contains('hide')) loadMine(); } });
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function () {});
-netState(); showIab(); start();
+netState(); showIab(); locInit(); start();
 </script>
 </body>
 </html>
