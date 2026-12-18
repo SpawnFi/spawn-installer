@@ -82,7 +82,9 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--brand2);border-c
 .srch{display:flex;gap:8px;align-items:center} .srch input{flex:1;min-width:0;margin:0;font-size:16px}
 .srch .mini{white-space:nowrap}
 .site .t{font-weight:700} .site .acts{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap}
-a.mini{display:inline-block;text-decoration:none;color:var(--ink)} a.mini.go{background:var(--brand);border-color:var(--brand);color:#fff}
+a.mini{display:inline-block;text-decoration:none;color:var(--ink)} .mini.go{background:var(--brand);border-color:var(--brand);color:#fff}
+.oldtag{display:inline-block;padding:1px 7px;border-radius:99px;font-size:11.5px;font-weight:700;background:#eef1f4;color:var(--muted);margin-left:4px;vertical-align:1px}
+.pinbox{margin-top:7px;padding:9px 10px;border-radius:10px;background:var(--soft);font-size:13px} .pinbox.bad{background:var(--badsoft);color:var(--bad)}
 .km{font-size:12px;font-weight:700;color:var(--brand);white-space:nowrap}
 .mini{padding:7px 11px;border-radius:9px;border:1px solid var(--line);background:#fff;font:inherit;font-size:13px;font-weight:700}
 .bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));z-index:6}
@@ -128,7 +130,7 @@ a.mini{display:inline-block;text-decoration:none;color:var(--ink)} a.mini.go{bac
     <div id="qbox"></div>
     <div class="card">
       <h2 style="margin:0 0 8px">Find a site / Pangitaa ang site</h2>
-      <div class="srch"><input id="sq" type="search" placeholder="Name, barangay, VLAN…" autocomplete="off" autocapitalize="none" spellcheck="false" oninput="siteSearch()" enterkeyhint="search"><button type="button" class="mini" id="nearBtn" onclick="nearMe()">Near me</button></div>
+      <div class="srch"><input id="sq" type="search" placeholder="Name, barangay, VLAN…" autocomplete="off" autocapitalize="none" spellcheck="false" oninput="if(PIN)pinCancel();siteSearch()" enterkeyhint="search"><button type="button" class="mini" id="nearBtn" onclick="nearMe()">Near me</button></div>
       <div id="sres" class="small" style="margin-top:6px"></div>
     </div>
     <div class="card">
@@ -169,7 +171,7 @@ var CFG = Object.assign({
   key: 'sb_publishable_6awKphVxEip_tu2Xi4uKRw_gWiaR80m',
   gas: 'https://script.google.com/macros/s/AKfycbwHberzZzp_V7ERqk57njS_6ITC99cSnDsaq3-s-1Aqw2KcdUEnleYUKIS8DsPEANJHEQ/exec'
 }, window.SFI_CFG || {});
-var APP_VERSION = 'installer-1.9';
+var APP_VERSION = 'installer-1.10';
 // v1.6: Zamboanga del Norte — 2 cities, 25 municipalities, 691 barangays (PSA PSGC, April 2024 publication)
 var ZDN = {"Baliguian":["Alegria","Diangas","Diculom","Guimotan","Kauswagan","Kilalaban","Linay","Lumay","Malinao","Mamad","Mamawan","Milidan","Nonoyan","Poblacion","San Jose","Tamao","Tan-awan"],"Dapitan City":["Aliguay","Antipolo","Aseniero","Ba-ao","Bagting","Banbanan","Banonong","Barcelona","Baylimango","Burgos","Canlucani","Carang","Cawa-cawa","Dampalan","Daro","Dawo","Diwa-an","Guimputlan","Hilltop","Ilaya","Kauswagan","Larayan","Linabo","Liyang","Maria Cristina","Maria Uray","Masidlakon","Matagobtob Pob.","Napo","Opao","Oro","Owaon","Oyan","Polo","Potol","Potungan","San Francisco","San Nicolas","San Pedro","San Vicente","Santa Cruz","Santo Niño","Selinog","Sicayab-Bucana","Sigayan","Sinonoc","Sulangon","Tag-ulo","Taguilon","Tamion"],"Dipolog City":["Barra","Biasong","Central","Cogon","Dicayas","Diwan","Estaca","Galas","Gulayon","Lugdungan","Minaog","Miputak","Olingan","Punta","San Jose","Sangkol","Santa Filomena","Santa Isabel","Sicayab","Sinaman","Turno"],"Godod":["Baluno","Banuangan","Bunawan","Dilucot","Dipopor","Guisapong","Limbonga","Lomogom","Mauswagon","Miampic","Poblacion","Raba","Rambon","San Pedro","Sarawagan","Sianan","Sioran"],"Gutalac":["Bacong","Bagong Silang","Banganon","Bayanihan","Buenavista","Canupong","Cocob","Datagan","Imelda","Immaculada Concepcion","La Libertad","Loay","Lower Lux","Lux","Malian","Mamawan","Map","Matunoy","New Dapitan","Panganuran","Pitawe","Pitogo","Poblacion","Salvador","San Isidro","San Juan","San Roque","San Vicente","Santo Niño","Sas","Sibalic","Tipan","Upper Gutalac"],"Jose Dalman":["Balatakan","Bitoon","Dinasan","Ilihan","Labakid","Lipay","Litalip","Lopero","Lumanping","Madalag","Manawan","Marupay","Poblacion","Sigamok","Siparok","Tabon","Tamarok","Tamil"],"Kalawit":["Batayan","Botong","Concepcion","Daniel Maing","Fatima","Gatas","Kalawit","Marcelo","New Calamba","Palalian","Paraiso","Pianon","San Jose","Tugop*"],"Katipunan":["Balok","Barangay Dos","Barangay Uno","Basagan","Biniray","Bulawan","Carupay","Daanglungsod","Dabiak","Dr. Jose Rizal","Fimagas","Loyuran","Malasay","Malugas","Matam","Mias","Miatan","Nanginan","New Tambo","Patik","San Antonio","San Vicente","Sanao","Santo Niño","Seres","Seroan","Singatong","Sinuyak","Sitog","Tuburan"],"La Libertad":["El Paraiso","La Union","La Victoria","Mauswagon","Mercedes","New Argao","New Bataan","New Carcar","Poblacion","San Jose","Santa Catalina","Santa Cruz","Singaran"],"Labason":["Antonino","Balas","Bobongan","Dansalan","Gabu","Gil Sanchez","Imelda","Immaculada","Kipit","La Union","Lapatan","Lawagan","Lawigan","Lopoc","Malintuboan","New Salvacion","Osukan","Patawag","San Isidro","Ubay"],"Leon T. Postigo":["Bacungan","Bogabongan","Delusom","Mangop","Manil","Mawal","Midatag","Morob","Nasibac","Rizon","Santa Maria","Sipacong","Talinga","Tinaplan","Tiniguiban","Tinuyop","Tiogan","Titik"],"Liloy":["Banigan","Baybay","Cabangcalan","Canaan","Candelaria","Causwagan","Communal","Compra","Dela Paz","El Paraiso","Fatima","Ganase","Goaw","Goin","Kayok","La Libertad","Lamao","Mabuhay","Maigang","Malila","Mauswagon","New Bethlehem","Overview","Panabang","Patawag","Punta","San Francisco","San Isidro","San Miguel","San Roque","Santa Cruz","Santo Niño","Silucap","Tapican","Timan","Villa Calixto Sudiacal","Villa M. Tejero"],"Manukan":["Dipane","Disakan","Don Jose Aguirre","East Poblacion","Gupot","Libuton","Linay","Lingatongan","Lupasang","Mate","Meses","Palaranan","Pangandao","Patagan","Poblacion","Punta Blanca","Saluyong","San Antonio","Serongan","Suisayan","Upper Disakan","Villaramos"],"Mutia":["Alvenda","Buenasuerte","Diland","Diolen","Head Tipan","New Casul","New Siquijor","Newland","Paso Rio","Poblacion","San Miguel","Santo Tomas","Tinglan","Totongon","Tubac","Unidos"],"Piñan":["Adante","Bacuyong","Bagong Silang","Calican","Del Pilar","Desin","Dilawa","Dionum","Lapu-lapu","Lower Gumay","Luzvilla","Poblacion North","Poblacion South","Santa Fe","Segabe","Sikitan","Silano","Teresita","Tinaytayan","Ubay","Upper Gumay","Villarico"],"Polanco":["Anastacio","Bandera","Bethlehem","Dangi","Dansullan","De Venta Perla","Guinles","Isis","Labrador","Lapayanbaja","Letapan","Linabo","Lingasad","Macleodes","Magangon","Maligaya","Milad","New Lebangon","New Sicayab","Obay","Pian","Poblacion North","Poblacion South","San Antonio","San Miguel","San Pedro","Santo Niño","Sianib","Silawe","Villahermosa"],"Pres. Manuel A. Roxas":["Balubo","Banbanan","Canibongan","Capase","Cape","Denoman","Dohinob","Galokso","Gubat","Irasan","Labakid","Langatian","Lipakan","Marupay","Moliton","Nabilid","Panampalay","Pangologon","Piao","Piñalan","Piñamar","Pongolan","Salisig","Sebod","Sibatog","Situbo","Tanayan","Tantingon","Upper Irasan","Upper Minang","Villahermoso"],"Rizal":["Balubohan","Birayan","Damasing","East Poblacion","La Esperanza","Mabuhay","Mabunao","Mitimos","Nangca","Nangcaan","Napilan","Nasipang","New Dapitan","Nilabo","North Mapang","Rizalina","San Roque","Sebaca","Sipaon","South Mapang","Tolon","West Poblacion"],"Salug":["Bacong","Balakan","Binoni","Calucap","Canawan","Caracol","Danao","Dinoan","Dipolod","Fatima","Ipilan","Lanawan","Liguac","Lipakan","Mucas","Pacuhan","Poblacion","Poblacion East","Pukay","Ramon Magsaysay","Santo Niño","Tambalang","Tapalan"],"Sergio Osmeña Sr.":["Antonino","Bagong Baguio","Bagumbayan","Biayon","Buenavista","Dampalan","Danao","Don Eleno","Kauswagan","Labiray","Liwanag","Mabuhay","Macalibre","Mahayahay","Marapong","Nazareth","Nebo","New Rizal","New Tangub","Nuevavista","Pedagan","Penacio","Poblacion Alto","Poblacion Bajo","Princesa Freshia","Princesa Lamaya","San Antonio","San Francisco","San Isidro","San Jose","San Juan","Sinaad","Sinai","Situbo","Tinago","Tinindugan","Tuburan","Venus","Wilben"],"Siayan":["Balok","Balunokan","Datagan","Denoyan","Diongan","Domogok","Dumpilas","Gonayen","Guibo","Gunyan","Litolet","Macasing","Mangilay","Moyo","Muñoz","Pange","Paranglumba","Polayo","Sayaw","Seriac","Siayan Proper","Suguilon"],"Sibuco":["Anongan","Basak","Bongalao","Cabbunan","Cawit-cawit","Culaguan","Cusipan","Dinulan","Jatian","Kamarangan","Lakiki","Lambagoan","Limpapa","Lingayon","Lintangan","Litawan","Lunday","Malayal","Mantivo","Nala","Panganuran","Pangian","Paniran","Pasilnahut","Poblacion","Puliran","Santo Niño","Tangarak"],"Sibutad":["Bagacay","Calilic","Calube","Delapa","Kanim","Libay","Magsaysay","Marapong","Minlasag","Oyan","Panganuran","Poblacion","Sawang","Sibuloc","Sinipay","Sipaloc"],"Sindangan":["Bago","Balok","Bantayan","Bato","Benigno Aquino Jr.","Binuangan","Bitoon","Bucana","Calatunan","Caluan","Calubian","Dagohoy","Dapaon","Datagan","Datu Tangkilan","Dicoyong","Disud","Don Ricardo Macias","Doña Josefa","Dumalogdog","Fatima","Gampis","Goleo","Imelda","Inuman","Joaquin Macias","La Concepcion","La Roche San Miguel","Labakid","Lagag","Lapero","Lawis","Magsaysay","Mandih","Maras","Mawal","Misok","Motibot","Nato","Nipaan","Pangalalan","Piao","Poblacion","Santo Niño","Santo Rosario","Siare","Talinga","Tigbao","Tinaplan","Titik","Upper Inuman","Upper Nipaan"],"Siocon":["Andres Micubo Jr.","Balagunan","Bucana","Bulacan","Candiz","Datu Sailila","Dionisio Riconalla","Jose P. Brillantes, Sr.","Latabon","Makiang","Malambuhangin","Malipot","Manaol","Mateo Francisco","Matiag","New Lituban","Pangian","Pisawak","Poblacion","S. Cabral","Santa Maria","Siay","Suhaile Arabi","Tabayo","Tagaytay","Tibangao"],"Sirawai":["Balatakan","Balonkan","Balubuan","Bitugan","Bongon","Catuyan","Culasian","Danganon","Doña Cecilia","Guban","Lagundi","Libucon","Lubok","Macuyon","Minanga","Motong","Napulan","Panabutan","Piacan","Pisa Itom","Pisa Puti","Piña","Pugos","Pula Bato","Pulang Lupa","Saint Mary","San Nicolas","San Roque","San Vicente","Sipakit","Sipawa","Sirawai Proper","Talabiga","Tapanayan"],"Tampilisan":["Balacbaan","Banbanan","Barili","Cabong","Camul","Farmington","Galingon","Lawaan","Lumbayao","Malila-t","Molos","New Dapitan","Poblacion","Sandayong","Santo Niño","Situbo","Tilubog","Tininggaan","Tubod","Znac"]};
 var PLANS = ['10 Mbps', '15 Mbps', '20 Mbps', '25 Mbps', '30 Mbps', '50 Mbps', '100 Mbps'];
@@ -305,59 +307,124 @@ function actCopy(id) {
 // ===================================================================== v1.9: find a site (cloud v7.11)
 // All installers' vendo / PPPoE sites that have a GPS pin. Kept on the phone so the search also works with no signal.
 // Each result opens the pin, or directions, in Google Maps. Phones, fees, photos and passwords are never sent here.
-var SITES = [], SITES_AT = 0, HERE = null;
-try { var _c = JSON.parse(localStorage.getItem('sfi_sites') || 'null'); if (_c && _c.u === (S.user && S.user.username)) { SITES = _c.list || []; SITES_AT = _c.at || 0; } } catch (e) {}
-function clearSites() { SITES = []; SITES_AT = 0; HERE = null; try { localStorage.removeItem('sfi_sites'); } catch (e) {} if ($('#sq')) $('#sq').value = ''; if ($('#sres')) $('#sres').innerHTML = ''; }
+var SITES = [], SITES_AT = 0, SITES_VER = null, HERE = null, SHOWN = [], PIN = null;
+try { var _c = JSON.parse(localStorage.getItem('sfi_sites') || 'null'); if (_c && _c.u === (S.user && S.user.username) && _c.v2) { SITES = _c.list || []; SITES_AT = _c.at || 0; SITES_VER = _c.ver || null; } } catch (e) {}
+function clearSites() { SITES = []; SITES_AT = 0; SITES_VER = null; HERE = null; PIN = null; try { localStorage.removeItem('sfi_sites'); } catch (e) {} if ($('#sq')) $('#sq').value = ''; if ($('#sres')) $('#sres').innerHTML = ''; }
+function saveSites() { try { localStorage.setItem('sfi_sites', JSON.stringify({ u: S.user && S.user.username, v2: 1, at: SITES_AT, ver: SITES_VER, list: SITES })); } catch (e) {} }
 function loadSites() {
+  // v1.10: job-report sites + old sites (cloud v7.12). The full list is sent only when it changed.
   if (!S.token || !navigator.onLine) return;
-  rpc('installer_sites', { p_token: S.token }).then(function (j) {
-    SITES = Array.isArray(j) ? j : []; SITES_AT = Date.now();
-    try { localStorage.setItem('sfi_sites', JSON.stringify({ u: S.user && S.user.username, at: SITES_AT, list: SITES })); } catch (e) {}
-    siteSearch();
+  rpc('installer_sites2', { p_token: S.token, p_ver: SITES.length ? SITES_VER : null }, 30000).then(function (j) {
+    if (!j) return;
+    if (!j.same) { SITES = Array.isArray(j.list) ? j.list : []; SITES_VER = j.ver || null; }
+    SITES_AT = Date.now(); saveSites(); if (!PIN) siteSearch(LAST_NEAR);
   }).catch(function (e) { if (isLoggedOut(e)) return forceLogin(); });
 }
 function fold(x) { return String(x == null ? '' : x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' '); }
 function siteHay(r) {
-  return r._h || (r._h = fold(['#' + r.id, r.name, r.city, r.barangay, r.street, r.landmark, r.vlan ? 'vlan ' + r.vlan + ' vlan' + r.vlan : '',
+  return r._h || (r._h = fold([r.id ? '#' + r.id : '', r.code, r.old ? 'old' : 'new', r.name, r.city, r.barangay, r.street, r.landmark, r.vlan ? 'vlan ' + r.vlan + ' vlan' + r.vlan : '',
     r.user, r.plan, r.by, r.router, r.kind === 'vendo' ? 'vendo' : 'pppoe subscriber'].join(' | ')));
 }
 function kmTo(r) {
-  if (!HERE) return null;
+  if (!HERE || r.lat == null) return null;
   var R = 6371, rad = Math.PI / 180, dLa = (r.lat - HERE.lat) * rad, dLo = (r.lng - HERE.lng) * rad;
   var a = Math.sin(dLa / 2) * Math.sin(dLa / 2) + Math.cos(HERE.lat * rad) * Math.cos(r.lat * rad) * Math.sin(dLo / 2) * Math.sin(dLo / 2);
   return 2 * R * Math.asin(Math.min(1, Math.sqrt(a)));
 }
 function kmTxt(k) { return k == null ? '' : k < 1 ? Math.round(k * 1000) + ' m' : (k < 10 ? k.toFixed(1) : Math.round(k)) + ' km'; }
-var SITE_MAX = 15;
+var SITE_MAX = 15, LAST_NEAR = false;
 function siteSearch(near) {
+  LAST_NEAR = !!near;
   var box = $('#sres'); if (!box) return;
   var q = fold($('#sq').value).trim(), list;
-  if (!q && !near) { box.innerHTML = ''; return; }
+  if (!q && !near) { box.innerHTML = ''; SHOWN = []; return; }
   if (!SITES.length) {
     box.innerHTML = '<div class="muted">' + (navigator.onLine ? 'Loading the sites… / Nagkarga pa…' : 'No signal yet — the list loads once there is signal. / Walay signal pa.') + '</div>';
     if (navigator.onLine) loadSites(); return;
   }
   var words = q ? q.split(' ') : [];
-  list = SITES.filter(function (r) { var h = siteHay(r); return words.every(function (w) { return h.indexOf(w) >= 0; }); });
-  if (HERE) list = list.map(function (r) { r._k = kmTo(r); return r; }).sort(function (a, b) { return a._k - b._k; });
+  list = SITES.filter(function (r) { if (near && !q && r.lat == null) return false; var h = siteHay(r); return words.every(function (w) { return h.indexOf(w) >= 0; }); });
+  if (HERE) list = list.map(function (r) { r._k = kmTo(r); return r; }).sort(function (a, b) { return (a._k == null ? 1e9 : a._k) - (b._k == null ? 1e9 : b._k); });
   var total = list.length; list = list.slice(0, near && !q ? 5 : SITE_MAX);
   if (!total) { box.innerHTML = '<div class="muted">No site found. / Walay nakit-an.</div>'; return; }
+  SHOWN = list;
   box.innerHTML = list.map(siteRow).join('')
     + (total > list.length ? '<div class="muted" style="padding-top:6px">' + list.length + ' of ' + total + ' — type more to narrow. / I-type pa aron mas klaro.</div>' : '')
     + (SITES_AT ? '<div class="muted" style="padding-top:6px;font-size:12px">List from ' + new Date(SITES_AT).toLocaleString('en-PH', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + '</div>' : '');
 }
-function siteRow(r) {
-  var ll = r.lat + ',' + r.lng, enc = encodeURIComponent(ll);
+function siteRow(r, i) {
   var place = [r.street, r.barangay, r.city].filter(Boolean).join(', ');
-  var head = (r.kind === 'vendo' ? 'Vendo' : 'PPPoE') + (r.vlan ? ' · VLAN ' + r.vlan : '') + ' · ' + (r.name || ('#' + r.id));
-  var sub = [r.kind === 'pppoe' && r.user ? r.user : '', r.plan || '', r.landmark ? 'near ' + r.landmark : ''].filter(Boolean).join(' · ');
-  return '<div class="item site"><div class="grow"><div class="t">' + esc(head) + '</div>'
+  var head = (r.kind === 'vendo' ? 'Vendo' : 'PPPoE') + (r.vlan ? ' · VLAN ' + r.vlan : '') + ' · ' + (r.name || (r.id ? '#' + r.id : 'no name'));
+  var sub = [r.kind === 'pppoe' && r.user ? r.user : '', r.plan || '', r.landmark ? 'near ' + r.landmark : '', r.router || ''].filter(Boolean).join(' · ');
+  var who = r.old
+    ? 'Old record' + (r.code ? ' · ' + r.code : '') + (r.status === 'cutoff' ? ' · cut off' : '') + (r.pinned ? ' · pin saved ' + r.pinned + (r.acc ? ' (±' + r.acc + ' m)' : '') : '')
+    : '#' + r.id + ' · ' + (r.by || '') + (r.mine ? ' (you)' : '') + ' · ' + (r.date || '') + (r.status === 'waiting' ? ' · not yet confirmed' : r.status === 'returned' ? ' · returned' : '');
+  var acts = '';
+  if (r.lat != null) {
+    var enc = encodeURIComponent(r.lat + ',' + r.lng);
+    acts = '<a class="mini" href="https://www.google.com/maps/search/?api=1&amp;query=' + enc + '" target="_blank" rel="noopener">📍 Map</a>'
+      + '<a class="mini go" href="https://www.google.com/maps/dir/?api=1&amp;destination=' + enc + '" target="_blank" rel="noopener">🧭 Directions</a>'
+      + (r.old ? '<button type="button" class="mini" onclick="pinStart(' + i + ')">Fix pin</button>' : '');
+  } else if (r.old) {
+    acts = '<span class="s" style="align-self:center">No GPS yet</span><button type="button" class="mini go" onclick="pinStart(' + i + ')">📌 Save GPS here</button>';
+  }
+  return '<div class="item site"><div class="grow"><div class="t">' + esc(head) + (r.old ? '<span class="oldtag">old</span>' : '') + '</div>'
     + (place ? '<div class="s">' + esc(place) + '</div>' : '')
     + (sub ? '<div class="s">' + esc(sub) + '</div>' : '')
-    + '<div class="s">#' + r.id + ' · ' + esc(r.by || '') + (r.mine ? ' (you)' : '') + ' · ' + esc(r.date || '') + (r.status === 'waiting' ? ' · not yet confirmed' : r.status === 'returned' ? ' · returned' : '') + '</div>'
-    + '<div class="acts"><a class="mini" href="https://www.google.com/maps/search/?api=1&amp;query=' + enc + '" target="_blank" rel="noopener">📍 Map</a>'
-    + '<a class="mini go" href="https://www.google.com/maps/dir/?api=1&amp;destination=' + enc + '" target="_blank" rel="noopener">🧭 Directions</a></div>'
+    + '<div class="s">' + esc(who) + '</div>'
+    + '<div class="acts">' + acts + '</div>' + pinBox(r)
     + '</div>' + (r._k != null && HERE ? '<span class="km">' + kmTxt(r._k) + '</span>' : '') + '</div>';
+}
+// ---- v1.10 "Save GPS here": stand at the old vendo / house, the phone's GPS (±100 m or better) becomes its pin
+function pinBox(r) {
+  if (!PIN || PIN.key !== r.key) return '';
+  var p = PIN, i = SHOWN.indexOf(r);
+  if (p.err) return '<div class="pinbox bad">' + esc(p.err) + ' <button type="button" class="mini" onclick="pinStart(' + i + ')">Try again</button> <button type="button" class="mini" onclick="pinCancel()">Close</button></div>';
+  if (p.saving) return '<div class="pinbox">Saving… / Gi-save…</div>';
+  if (!p.fix) return '<div class="pinbox">Getting GPS… stand at the ' + (r.kind === 'vendo' ? 'vendo' : 'house') + '. / Tindog duol sa ' + (r.kind === 'vendo' ? 'vendo' : 'balay') + '. <button type="button" class="mini" onclick="pinCancel()">Cancel</button></div>';
+  var ok = p.fix.acc <= 100;
+  return '<div class="pinbox"><b>📍 ' + p.fix.lat.toFixed(6) + ', ' + p.fix.lng.toFixed(6) + '</b> (±' + p.fix.acc + ' m)'
+    + (p.busy ? '<br>Getting more exact… / Gipaklaro pa…' : '')
+    + (!ok ? '<br>Not exact yet — wait. / Dili pa klaro, hulat.' : '')
+    + '<div class="acts">' + (ok ? '<button type="button" class="mini go" onclick="pinSave()">Yes, save this spot</button>' : '')
+    + '<button type="button" class="mini" onclick="pinCancel()">Cancel</button></div>'
+    + (r.lat != null ? '<div class="s" style="margin-top:5px">This replaces the old pin. / Ilisan ang daan nga pin.</div>' : '') + '</div>';
+}
+function pinRedraw() { var q = $('#sq'); siteSearch(LAST_NEAR); }
+function pinStop() { if (PIN && PIN.watch != null && navigator.geolocation) navigator.geolocation.clearWatch(PIN.watch); if (PIN) { clearTimeout(PIN.timer); PIN.watch = null; PIN.busy = false; } }
+function pinCancel() { pinStop(); PIN = null; pinRedraw(); }
+function pinStart(i) {
+  var r = SHOWN[i]; if (!r || !r.old) return;
+  pinStop();
+  if (!navigator.onLine) { PIN = { key: r.key, err: 'Needs signal to save. / Kinahanglan og signal.' }; return pinRedraw(); }
+  if (!navigator.geolocation) { PIN = { key: r.key, err: 'This phone has no location. / Walay location.' }; return pinRedraw(); }
+  PIN = { key: r.key, fix: null, busy: true };
+  PIN.watch = navigator.geolocation.watchPosition(function (p) {
+    if (!PIN || PIN.key !== r.key) return;
+    var c = p.coords, acc = Math.round(c.accuracy);
+    if (!PIN.fix || acc < PIN.fix.acc) PIN.fix = { lat: c.latitude, lng: c.longitude, acc: acc };
+    if (acc <= 15) pinStop();
+    pinRedraw();
+  }, function (e) {
+    if (!PIN || PIN.key !== r.key) return;
+    if (e && e.code === 1) { pinStop(); PIN.err = 'Location is not allowed for this app. / Wala gi-Allow ang location.'; }
+    else if (!PIN.fix) PIN.err = 'No GPS yet — go outside and try again. / Wala pa\'y GPS.';
+    pinRedraw();
+  }, { enableHighAccuracy: true, maximumAge: 0, timeout: 30000 });
+  PIN.timer = setTimeout(function () { if (PIN && PIN.key === r.key) { pinStop(); if (!PIN.fix) PIN.err = 'No GPS after 40 s. / Walay GPS.'; pinRedraw(); } }, 40000);
+  pinRedraw();
+}
+function pinSave() {
+  if (!PIN || !PIN.fix) return;
+  var p = PIN, r = SITES.find(function (x) { return x.key === p.key; }); if (!r) return pinCancel();
+  pinStop(); p.saving = true; pinRedraw();
+  rpc('installer_site_pin', { p_token: S.token, p_key: r.key, p_lat: p.fix.lat, p_lng: p.fix.lng, p_acc: p.fix.acc }).then(function (j) {
+    r.lat = j.lat; r.lng = j.lng; r.acc = j.acc; r.pinned = j.pinned; r._h = null; SITES_VER = null; saveSites();
+    PIN = null; pinRedraw();
+  }).catch(function (e) {
+    if (isLoggedOut(e)) return forceLogin();
+    p.saving = false; p.err = navigator.onLine ? e.message : 'No signal — not saved. / Walay signal.'; pinRedraw();
+  });
 }
 function nearMe() {
   var b = $('#nearBtn');
