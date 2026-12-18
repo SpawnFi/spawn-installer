@@ -159,23 +159,24 @@ var CFG = Object.assign({
   key: 'sb_publishable_6awKphVxEip_tu2Xi4uKRw_gWiaR80m',
   gas: 'https://script.google.com/macros/s/AKfycbwHberzZzp_V7ERqk57njS_6ITC99cSnDsaq3-s-1Aqw2KcdUEnleYUKIS8DsPEANJHEQ/exec'
 }, window.SFI_CFG || {});
-var APP_VERSION = 'installer-1.6';
-var AREAS = ['Dipolog', 'Dapitan', 'Sindangan', 'Sinaman', 'Roxas', 'Polanco', 'Minaog', 'Gulayon / Igot', 'Katipunan'];
+var APP_VERSION = 'installer-1.7';
+// v1.6: Zamboanga del Norte — 2 cities, 25 municipalities, 691 barangays (PSA PSGC, April 2024 publication)
+var ZDN = {"Baliguian":["Alegria","Diangas","Diculom","Guimotan","Kauswagan","Kilalaban","Linay","Lumay","Malinao","Mamad","Mamawan","Milidan","Nonoyan","Poblacion","San Jose","Tamao","Tan-awan"],"Dapitan City":["Aliguay","Antipolo","Aseniero","Ba-ao","Bagting","Banbanan","Banonong","Barcelona","Baylimango","Burgos","Canlucani","Carang","Cawa-cawa","Dampalan","Daro","Dawo","Diwa-an","Guimputlan","Hilltop","Ilaya","Kauswagan","Larayan","Linabo","Liyang","Maria Cristina","Maria Uray","Masidlakon","Matagobtob Pob.","Napo","Opao","Oro","Owaon","Oyan","Polo","Potol","Potungan","San Francisco","San Nicolas","San Pedro","San Vicente","Santa Cruz","Santo Niño","Selinog","Sicayab-Bucana","Sigayan","Sinonoc","Sulangon","Tag-ulo","Taguilon","Tamion"],"Dipolog City":["Barra","Biasong","Central","Cogon","Dicayas","Diwan","Estaca","Galas","Gulayon","Lugdungan","Minaog","Miputak","Olingan","Punta","San Jose","Sangkol","Santa Filomena","Santa Isabel","Sicayab","Sinaman","Turno"],"Godod":["Baluno","Banuangan","Bunawan","Dilucot","Dipopor","Guisapong","Limbonga","Lomogom","Mauswagon","Miampic","Poblacion","Raba","Rambon","San Pedro","Sarawagan","Sianan","Sioran"],"Gutalac":["Bacong","Bagong Silang","Banganon","Bayanihan","Buenavista","Canupong","Cocob","Datagan","Imelda","Immaculada Concepcion","La Libertad","Loay","Lower Lux","Lux","Malian","Mamawan","Map","Matunoy","New Dapitan","Panganuran","Pitawe","Pitogo","Poblacion","Salvador","San Isidro","San Juan","San Roque","San Vicente","Santo Niño","Sas","Sibalic","Tipan","Upper Gutalac"],"Jose Dalman":["Balatakan","Bitoon","Dinasan","Ilihan","Labakid","Lipay","Litalip","Lopero","Lumanping","Madalag","Manawan","Marupay","Poblacion","Sigamok","Siparok","Tabon","Tamarok","Tamil"],"Kalawit":["Batayan","Botong","Concepcion","Daniel Maing","Fatima","Gatas","Kalawit","Marcelo","New Calamba","Palalian","Paraiso","Pianon","San Jose","Tugop*"],"Katipunan":["Balok","Barangay Dos","Barangay Uno","Basagan","Biniray","Bulawan","Carupay","Daanglungsod","Dabiak","Dr. Jose Rizal","Fimagas","Loyuran","Malasay","Malugas","Matam","Mias","Miatan","Nanginan","New Tambo","Patik","San Antonio","San Vicente","Sanao","Santo Niño","Seres","Seroan","Singatong","Sinuyak","Sitog","Tuburan"],"La Libertad":["El Paraiso","La Union","La Victoria","Mauswagon","Mercedes","New Argao","New Bataan","New Carcar","Poblacion","San Jose","Santa Catalina","Santa Cruz","Singaran"],"Labason":["Antonino","Balas","Bobongan","Dansalan","Gabu","Gil Sanchez","Imelda","Immaculada","Kipit","La Union","Lapatan","Lawagan","Lawigan","Lopoc","Malintuboan","New Salvacion","Osukan","Patawag","San Isidro","Ubay"],"Leon T. Postigo":["Bacungan","Bogabongan","Delusom","Mangop","Manil","Mawal","Midatag","Morob","Nasibac","Rizon","Santa Maria","Sipacong","Talinga","Tinaplan","Tiniguiban","Tinuyop","Tiogan","Titik"],"Liloy":["Banigan","Baybay","Cabangcalan","Canaan","Candelaria","Causwagan","Communal","Compra","Dela Paz","El Paraiso","Fatima","Ganase","Goaw","Goin","Kayok","La Libertad","Lamao","Mabuhay","Maigang","Malila","Mauswagon","New Bethlehem","Overview","Panabang","Patawag","Punta","San Francisco","San Isidro","San Miguel","San Roque","Santa Cruz","Santo Niño","Silucap","Tapican","Timan","Villa Calixto Sudiacal","Villa M. Tejero"],"Manukan":["Dipane","Disakan","Don Jose Aguirre","East Poblacion","Gupot","Libuton","Linay","Lingatongan","Lupasang","Mate","Meses","Palaranan","Pangandao","Patagan","Poblacion","Punta Blanca","Saluyong","San Antonio","Serongan","Suisayan","Upper Disakan","Villaramos"],"Mutia":["Alvenda","Buenasuerte","Diland","Diolen","Head Tipan","New Casul","New Siquijor","Newland","Paso Rio","Poblacion","San Miguel","Santo Tomas","Tinglan","Totongon","Tubac","Unidos"],"Piñan":["Adante","Bacuyong","Bagong Silang","Calican","Del Pilar","Desin","Dilawa","Dionum","Lapu-lapu","Lower Gumay","Luzvilla","Poblacion North","Poblacion South","Santa Fe","Segabe","Sikitan","Silano","Teresita","Tinaytayan","Ubay","Upper Gumay","Villarico"],"Polanco":["Anastacio","Bandera","Bethlehem","Dangi","Dansullan","De Venta Perla","Guinles","Isis","Labrador","Lapayanbaja","Letapan","Linabo","Lingasad","Macleodes","Magangon","Maligaya","Milad","New Lebangon","New Sicayab","Obay","Pian","Poblacion North","Poblacion South","San Antonio","San Miguel","San Pedro","Santo Niño","Sianib","Silawe","Villahermosa"],"Pres. Manuel A. Roxas":["Balubo","Banbanan","Canibongan","Capase","Cape","Denoman","Dohinob","Galokso","Gubat","Irasan","Labakid","Langatian","Lipakan","Marupay","Moliton","Nabilid","Panampalay","Pangologon","Piao","Piñalan","Piñamar","Pongolan","Salisig","Sebod","Sibatog","Situbo","Tanayan","Tantingon","Upper Irasan","Upper Minang","Villahermoso"],"Rizal":["Balubohan","Birayan","Damasing","East Poblacion","La Esperanza","Mabuhay","Mabunao","Mitimos","Nangca","Nangcaan","Napilan","Nasipang","New Dapitan","Nilabo","North Mapang","Rizalina","San Roque","Sebaca","Sipaon","South Mapang","Tolon","West Poblacion"],"Salug":["Bacong","Balakan","Binoni","Calucap","Canawan","Caracol","Danao","Dinoan","Dipolod","Fatima","Ipilan","Lanawan","Liguac","Lipakan","Mucas","Pacuhan","Poblacion","Poblacion East","Pukay","Ramon Magsaysay","Santo Niño","Tambalang","Tapalan"],"Sergio Osmeña Sr.":["Antonino","Bagong Baguio","Bagumbayan","Biayon","Buenavista","Dampalan","Danao","Don Eleno","Kauswagan","Labiray","Liwanag","Mabuhay","Macalibre","Mahayahay","Marapong","Nazareth","Nebo","New Rizal","New Tangub","Nuevavista","Pedagan","Penacio","Poblacion Alto","Poblacion Bajo","Princesa Freshia","Princesa Lamaya","San Antonio","San Francisco","San Isidro","San Jose","San Juan","Sinaad","Sinai","Situbo","Tinago","Tinindugan","Tuburan","Venus","Wilben"],"Siayan":["Balok","Balunokan","Datagan","Denoyan","Diongan","Domogok","Dumpilas","Gonayen","Guibo","Gunyan","Litolet","Macasing","Mangilay","Moyo","Muñoz","Pange","Paranglumba","Polayo","Sayaw","Seriac","Siayan Proper","Suguilon"],"Sibuco":["Anongan","Basak","Bongalao","Cabbunan","Cawit-cawit","Culaguan","Cusipan","Dinulan","Jatian","Kamarangan","Lakiki","Lambagoan","Limpapa","Lingayon","Lintangan","Litawan","Lunday","Malayal","Mantivo","Nala","Panganuran","Pangian","Paniran","Pasilnahut","Poblacion","Puliran","Santo Niño","Tangarak"],"Sibutad":["Bagacay","Calilic","Calube","Delapa","Kanim","Libay","Magsaysay","Marapong","Minlasag","Oyan","Panganuran","Poblacion","Sawang","Sibuloc","Sinipay","Sipaloc"],"Sindangan":["Bago","Balok","Bantayan","Bato","Benigno Aquino Jr.","Binuangan","Bitoon","Bucana","Calatunan","Caluan","Calubian","Dagohoy","Dapaon","Datagan","Datu Tangkilan","Dicoyong","Disud","Don Ricardo Macias","Doña Josefa","Dumalogdog","Fatima","Gampis","Goleo","Imelda","Inuman","Joaquin Macias","La Concepcion","La Roche San Miguel","Labakid","Lagag","Lapero","Lawis","Magsaysay","Mandih","Maras","Mawal","Misok","Motibot","Nato","Nipaan","Pangalalan","Piao","Poblacion","Santo Niño","Santo Rosario","Siare","Talinga","Tigbao","Tinaplan","Titik","Upper Inuman","Upper Nipaan"],"Siocon":["Andres Micubo Jr.","Balagunan","Bucana","Bulacan","Candiz","Datu Sailila","Dionisio Riconalla","Jose P. Brillantes, Sr.","Latabon","Makiang","Malambuhangin","Malipot","Manaol","Mateo Francisco","Matiag","New Lituban","Pangian","Pisawak","Poblacion","S. Cabral","Santa Maria","Siay","Suhaile Arabi","Tabayo","Tagaytay","Tibangao"],"Sirawai":["Balatakan","Balonkan","Balubuan","Bitugan","Bongon","Catuyan","Culasian","Danganon","Doña Cecilia","Guban","Lagundi","Libucon","Lubok","Macuyon","Minanga","Motong","Napulan","Panabutan","Piacan","Pisa Itom","Pisa Puti","Piña","Pugos","Pula Bato","Pulang Lupa","Saint Mary","San Nicolas","San Roque","San Vicente","Sipakit","Sipawa","Sirawai Proper","Talabiga","Tapanayan"],"Tampilisan":["Balacbaan","Banbanan","Barili","Cabong","Camul","Farmington","Galingon","Lawaan","Lumbayao","Malila-t","Molos","New Dapitan","Poblacion","Sandayong","Santo Niño","Situbo","Tilubog","Tininggaan","Tubod","Znac"]};
 var PLANS = ['10 Mbps', '15 Mbps', '20 Mbps', '25 Mbps', '30 Mbps', '50 Mbps', '100 Mbps'];
 var SERVERS = ['Spawnfi-Dicayas', 'Spawnfi-Dapitan', 'Spawnfi-Sinaman', 'Spawnfi-Sindangan'];
 var BILLS = { 20: 1000, 50: 1500, 100: 2000 };                   // owner's plans: Monthly Bill filled in when a Plan is picked (editable)
 // [key, label, type, required] — shown in this order, nothing folded away (v1.5)
-// v1.6: Server field removed; Area / Plan / Companion use the app's own tap list (the phone's dropdown arrow did not open)
+// v1.6: Server field removed; own tap lists (the phone's dropdown arrow did not open); Area -> City / Municipality + Barangay + Street / Purok
 var FIELDS = {
   vendo: [
-    ['area', 'Area', 'area', 1], ['owner_name', 'Site owner name', 'text', 1], ['address', 'Address (Purok, Barangay)', 'text', 1],
-    ['landmark', 'Landmark', 'text', 0], ['phone', 'Owner phone', 'tel', 1],
+    ['owner_name', 'Site owner name', 'text', 1], ['city', 'City / Municipality', 'city', 1], ['barangay', 'Barangay', 'brgy', 1],
+    ['street', 'Street / Purok', 'text', 1], ['landmark', 'Landmark', 'text', 0], ['phone', 'Owner phone', 'tel', 1],
     ['board_mac', 'Board MAC (if known)', 'text', 0], ['free_mac', 'Owner free device MAC (if any)', 'text', 0],
     ['companion', 'Companion installer(s)', 'team', 0], ['install_date', 'Date Installed', 'date', 1],
     ['notes', 'Notes', 'area-text', 0]],
   pppoe: [
-    ['area', 'Area', 'area', 1], ['sub_name', 'Subscriber name', 'text', 1], ['address', 'Address (Purok, Barangay)', 'text', 1],
-    ['landmark', 'Landmark', 'text', 0], ['facebook', 'Facebook', 'text', 0], ['email', 'Email', 'email', 0],
+    ['sub_name', 'Subscriber name', 'text', 1], ['city', 'City / Municipality', 'city', 1], ['barangay', 'Barangay', 'brgy', 1],
+    ['street', 'Street / Purok', 'text', 1], ['landmark', 'Landmark', 'text', 0], ['facebook', 'Facebook', 'text', 0], ['email', 'Email', 'email', 0],
     ['phone', 'Subscriber phone', 'tel', 1], ['pppoe_user', 'PPPoE Username', 'text', 0],
     ['fee_paid', 'Installation Fee (₱)', 'money', 1], ['monthly_bill', 'Monthly Bill (₱)', 'money', 1], ['plan', 'Plan', 'plan', 1],
     ['companion', 'Companion installer(s)', 'team', 0], ['install_date', 'Date Installed', 'date', 1],
@@ -319,7 +320,7 @@ function fieldHtml(f, v) {
   if (type === 'me') return lab + '<input value="' + esc((S.user && (S.user.name || S.user.username)) || '') + '" readonly style="background:var(--bg)"></label>';
   if (type === 'server') return lab + '<select name="' + k + '" data-req="1"><option value="">Select server / Pilia</option>'
     + SERVERS.map(function (x) { return '<option' + (String(v || '').toLowerCase() === x.toLowerCase() ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select></label>';
-  if (type === 'area') return pickHtml(k, lab, val, req, false);
+  if (type === 'city' || type === 'brgy') return pickHtml(k, lab, val, req, false);
   if (type === 'plan') return pickHtml(k, lab, val, req, false);
   if (type === 'team') return pickHtml(k, lab, val, req, true);
   if (type === 'area-text') return lab + '<textarea name="' + k + '">' + val + '</textarea></label>';
@@ -347,15 +348,25 @@ function dateHtml(k, lab, v, req) {
     + 'onchange="dtShow(this)" onclick="try { this.showPicker(); } catch (e) {}"></div></div>';
 }
 function dtShow(el) { el.parentNode.querySelector('.dttxt').textContent = longDate(el.value) || 'Tap to pick the date'; }
-function pkOpts(k) { return k === 'area' ? AREAS : k === 'plan' ? PLANS : TEAM; }
+var CITIES = Object.keys(ZDN);
+function cityKey(v) { v = String(v || '').trim().toLowerCase(); return CITIES.filter(function (c) { return c.toLowerCase() === v; })[0] || ''; }
+function pkOpts(k) {
+  if (k === 'city') return CITIES;
+  if (k === 'barangay') { var c = $('#f-city'); return (c && ZDN[cityKey(c.value)]) || []; }
+  return k === 'plan' ? PLANS : TEAM;
+}
 function pkParts(v) { return String(v || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean); }
 function pkRender(w) {
-  var k = w.dataset.k, multi = !!w.dataset.multi, opts = pkOpts(k), v = w.querySelector('input').value, list = w.querySelector('.pklist');
+  var k = w.dataset.k, multi = !!w.dataset.multi, all = pkOpts(k), v = w.querySelector('input').value, list = w.querySelector('.pklist');
+  var q = !multi && w.dataset.typed ? String(v).trim().toLowerCase() : '';
+  var opts = all.map(function (o, i) { return { o: o, i: i }; }).filter(function (x) { return !q || String(x.o).toLowerCase().indexOf(q) >= 0; });
   var on = multi ? pkParts(v).map(function (x) { return x.toLowerCase(); }) : [String(v).trim().toLowerCase()];
-  var h = opts.map(function (o, i) {
-    return '<button type="button" class="pko' + (on.indexOf(String(o).toLowerCase()) >= 0 ? ' on' : '') + '" data-i="' + i + '" onclick="pkPick(this)"><span class="ck"></span>' + esc(o) + '</button>';
+  var h = opts.map(function (x) {
+    return '<button type="button" class="pko' + (on.indexOf(String(x.o).toLowerCase()) >= 0 ? ' on' : '') + '" data-i="' + x.i + '" onclick="pkPick(this)"><span class="ck"></span>' + esc(x.o) + '</button>';
   }).join('');
-  if (!opts.length) h = '<div class="pke">' + (k === 'companion' ? 'No other installers registered yet — type the name in the box. / I-type ang ngalan.' : 'No choices — type it in the box.') + '</div>';
+  if (!opts.length) h = '<div class="pke">' + (k === 'companion' ? 'No other installers registered yet — type the name in the box. / I-type ang ngalan.'
+    : k === 'barangay' && !all.length ? 'Pick the City / Municipality first, or type the barangay. / Pilia una ang City / Municipality.'
+    : 'Not on the list — keep what you typed. / Wala sa lista — i-type lang.') + '</div>';
   if (multi) h += '<div class="pkf"><small>Tap all who worked with you. Not on the list? Type the name in the box, separate with a comma.</small><button type="button" class="pkdone" onclick="pkClose(this)">Done</button></div>';
   list.innerHTML = h;
 }
@@ -363,6 +374,7 @@ function pkToggle(b) {
   var w = b.closest('.pk'), list = w.querySelector('.pklist'), opening = list.classList.contains('hide');
   Array.prototype.forEach.call(document.querySelectorAll('.pk.open'), function (x) { x.classList.remove('open'); x.querySelector('.pklist').classList.add('hide'); });
   if (!opening) return;
+  delete w.dataset.typed;   // the arrow shows the whole list
   pkRender(w); list.classList.remove('hide'); w.classList.add('open');
   if (w.dataset.k === 'companion') loadTeam();
 }
@@ -376,11 +388,25 @@ function pkPick(b) {
     inp.value = parts.join(', ');
     b.classList.toggle('on', at < 0);
   } else {
-    inp.value = o; pkClose(b);
+    inp.value = o; delete w.dataset.typed; pkClose(b);
     if (w.dataset.k === 'plan') planBill(inp);
+    if (w.dataset.k === 'city') cityChanged();
   }
 }
-function pkSync(inp) { var w = inp.closest('.pk'); if (w && w.classList.contains('open')) pkRender(w); }
+function pkSync(inp) {
+  var w = inp.closest('.pk'); if (!w) return;
+  if (!w.dataset.multi) {          // typing in a one-choice box opens its list, narrowed to what is typed
+    w.dataset.typed = '1';
+    if (!w.classList.contains('open')) { w.classList.add('open'); w.querySelector('.pklist').classList.remove('hide'); }
+  }
+  if (w.classList.contains('open')) pkRender(w);
+  if (w.dataset.k === 'city') cityChanged();
+}
+function cityChanged() {             // a barangay of another city does not stay
+  var b = $('#f-barangay'); if (!b || !b.value.trim()) return;
+  var list = ZDN[cityKey(($('#f-city') || {}).value)];
+  if (list && !list.some(function (x) { return x.toLowerCase() === b.value.trim().toLowerCase(); })) b.value = '';
+}
 function loadTeam() {
   if (!S.token || !navigator.onLine) return;
   rpc('installer_team', { p_token: S.token }).then(function (j) {
@@ -397,9 +423,10 @@ function openForm(kind, prefill, ref, note) {
   S.kind = kind; S.ref = ref || uuid(); S.photos = []; S.gps = null;
   $('#fTitle').textContent = (ref ? 'Fix: ' : 'New ') + (kind === 'vendo' ? 'Vendo (VLAN ID)' : 'Subscriber (PPPoE)');
   $('#fReturned').innerHTML = note ? '<div class="note" style="margin-bottom:10px"><b>Office note:</b> ' + esc(note) + '</div>' : '';
-  var d = prefill || { install_date: today(), area: localStorage.getItem('sfi_area') || '',
+  var d = prefill ? Object.assign({}, prefill) : { install_date: today(), city: localStorage.getItem('sfi_city') || '',
                         companion: localStorage.getItem('sfi_companion') || '' };
   if (!d.install_date) d.install_date = today();
+  if (!d.city && !d.barangay && !d.street) { if (d.area) d.city = cityKey(d.area) || CITIES.filter(function (c) { return c.toLowerCase().indexOf(String(d.area).toLowerCase()) === 0; })[0] || d.area; if (d.address) d.street = d.address; }   // report from app 1.5
   // v1.5: every field in one list, in the owner's order (no "More details" fold)
   $('#fFields').innerHTML = FIELDS[kind].map(function (f) { return fieldHtml(f, d[f[0]]); }).join('');
   S.minPhotos = ref ? 0 : 1;   // a fix may keep the photos already sent
@@ -627,7 +654,9 @@ function readForm() {
     var el = $('#f [name="' + f[0] + '"]'); var v = el ? (el.value || '').trim() : ''; if (v) d[f[0]] = v;
     if (f[3] && !v) miss.push(f[1]);
   });
-  if (d.area) localStorage.setItem('sfi_area', d.area);
+  // the office panel reads Area + Address: City / Municipality, and "Street / Purok, Barangay"
+  if (d.city) { d.area = d.city; localStorage.setItem('sfi_city', d.city); }
+  var ad = [d.street, d.barangay].filter(Boolean).join(', '); if (ad) d.address = ad;
   localStorage.setItem('sfi_companion', d.companion || '');
   return { d: d, miss: miss };
 }
