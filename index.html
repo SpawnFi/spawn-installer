@@ -24,6 +24,23 @@ input,select,textarea{display:block;width:100%;margin-top:4px;padding:11px 12px;
 textarea{min-height:70px;resize:vertical}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--brand2);border-color:var(--brand2)}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pk{margin:0 0 10px} .pk>label{margin:0}
+.pkbtn,.pko,.pkdone{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.dt{margin:0 0 10px} .dt>label{margin:0}
+.dtbox{position:relative;display:flex;align-items:center;gap:10px;margin-top:4px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:16px;color:var(--ink)}
+.dtbox .dttxt{flex:1} .dtbox svg{width:22px;height:22px;color:var(--brand)}
+.dtbox input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pkrow{display:flex;gap:6px;margin-top:4px} .pkrow input{margin-top:0;flex:1;min-width:0}
+.pkbtn{flex:0 0 50px;border:1px solid var(--brand2);border-radius:10px;background:var(--soft);color:var(--brand);display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+.pkbtn svg{width:22px;height:22px;transition:transform .15s} .pk.open .pkbtn svg{transform:rotate(180deg)}
+.pklist{margin-top:6px;border:1px solid var(--brand2);border-radius:10px;background:#fff;overflow:auto;max-height:330px}
+.pko{display:flex;align-items:center;gap:10px;width:100%;padding:12px;border:0;border-bottom:1px solid var(--line);background:#fff;font:inherit;font-size:15px;text-align:left;color:var(--ink);cursor:pointer}
+.pko .ck{flex:0 0 20px;width:20px;height:20px;border:2px solid #b9c6c1;border-radius:5px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:900}
+.pk:not([data-multi]) .pko .ck{border-radius:50%}
+.pko.on{background:var(--soft);font-weight:700} .pko.on .ck{background:var(--brand2);border-color:var(--brand2)} .pko.on .ck::after{content:'\2713'}
+.pke{padding:12px;font-size:13px;color:var(--muted);border-bottom:1px solid var(--line)}
+.pkf{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--bg)} .pkf small{flex:1;color:var(--muted);font-size:12px;line-height:1.35}
+.pkdone{padding:9px 18px;border-radius:9px;border:0;background:var(--brand2);color:#fff;font:inherit;font-weight:700;cursor:pointer}
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:13px;border-radius:12px;border:1px solid var(--line);background:#fff;font:inherit;font-weight:700;font-size:15px;color:var(--ink)}
 .btn.primary{background:var(--brand2);border-color:var(--brand2);color:#fff}
 .btn:disabled{opacity:.5}
@@ -142,25 +159,26 @@ var CFG = Object.assign({
   key: 'sb_publishable_6awKphVxEip_tu2Xi4uKRw_gWiaR80m',
   gas: 'https://script.google.com/macros/s/AKfycbwHberzZzp_V7ERqk57njS_6ITC99cSnDsaq3-s-1Aqw2KcdUEnleYUKIS8DsPEANJHEQ/exec'
 }, window.SFI_CFG || {});
-var APP_VERSION = 'installer-1.5';
+var APP_VERSION = 'installer-1.6';
 var AREAS = ['Dipolog', 'Dapitan', 'Sindangan', 'Sinaman', 'Roxas', 'Polanco', 'Minaog', 'Gulayon / Igot', 'Katipunan'];
 var PLANS = ['10 Mbps', '15 Mbps', '20 Mbps', '25 Mbps', '30 Mbps', '50 Mbps', '100 Mbps'];
 var SERVERS = ['Spawnfi-Dicayas', 'Spawnfi-Dapitan', 'Spawnfi-Sinaman', 'Spawnfi-Sindangan'];
 var BILLS = { 20: 1000, 50: 1500, 100: 2000 };                   // owner's plans: Monthly Bill filled in when a Plan is picked (editable)
 // [key, label, type, required] — shown in this order, nothing folded away (v1.5)
+// v1.6: Server field removed; Area / Plan / Companion use the app's own tap list (the phone's dropdown arrow did not open)
 var FIELDS = {
   vendo: [
     ['area', 'Area', 'area', 1], ['owner_name', 'Site owner name', 'text', 1], ['address', 'Address (Purok, Barangay)', 'text', 1],
-    ['landmark', 'Landmark', 'text', 0], ['phone', 'Owner phone', 'tel', 1], ['server', 'Server', 'server', 1],
+    ['landmark', 'Landmark', 'text', 0], ['phone', 'Owner phone', 'tel', 1],
     ['board_mac', 'Board MAC (if known)', 'text', 0], ['free_mac', 'Owner free device MAC (if any)', 'text', 0],
-    ['companion', 'Companion installer(s)', 'text', 0], ['install_date', 'Date Installed', 'date', 1],
+    ['companion', 'Companion installer(s)', 'team', 0], ['install_date', 'Date Installed', 'date', 1],
     ['notes', 'Notes', 'area-text', 0]],
   pppoe: [
     ['area', 'Area', 'area', 1], ['sub_name', 'Subscriber name', 'text', 1], ['address', 'Address (Purok, Barangay)', 'text', 1],
     ['landmark', 'Landmark', 'text', 0], ['facebook', 'Facebook', 'text', 0], ['email', 'Email', 'email', 0],
-    ['phone', 'Subscriber phone', 'tel', 1], ['server', 'Server', 'server', 1], ['pppoe_user', 'PPPoE Username', 'text', 0],
+    ['phone', 'Subscriber phone', 'tel', 1], ['pppoe_user', 'PPPoE Username', 'text', 0],
     ['fee_paid', 'Installation Fee (₱)', 'money', 1], ['monthly_bill', 'Monthly Bill (₱)', 'money', 1], ['plan', 'Plan', 'plan', 1],
-    ['companion', 'Companion installer(s)', 'text', 0], ['install_date', 'Date Installed', 'date', 1],
+    ['companion', 'Companion installer(s)', 'team', 0], ['install_date', 'Date Installed', 'date', 1],
     ['notes', 'Notes', 'area-text', 0]]
 };
 var SLOTS = { vendo: ['Vendo / site', 'ONU / box', 'Owner / form', 'Extra'], pppoe: ['House / site', 'ONU / modem', 'Owner / form', 'Extra'] };
@@ -231,7 +249,7 @@ function start() {
   if (!S.token) { show('s-login'); return; }
   goHome();
 }
-function goHome() { stopGps(); show('s-home'); renderQueue(); loadMine(); sync(); }
+function goHome() { stopGps(); show('s-home'); renderQueue(); loadMine(); sync(); loadTeam(); }
 function loadMine(force) {
   if (!navigator.onLine) { if (!S.mine.length) $('#mine').textContent = 'No signal — your reports show here when online.'; renderMine(); return; }
   if (force) $('#mine').textContent = 'Loading…';
@@ -301,13 +319,75 @@ function fieldHtml(f, v) {
   if (type === 'me') return lab + '<input value="' + esc((S.user && (S.user.name || S.user.username)) || '') + '" readonly style="background:var(--bg)"></label>';
   if (type === 'server') return lab + '<select name="' + k + '" data-req="1"><option value="">Select server / Pilia</option>'
     + SERVERS.map(function (x) { return '<option' + (String(v || '').toLowerCase() === x.toLowerCase() ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select></label>';
-  if (type === 'area') return lab + '<input name="' + k + '" list="dl-area" value="' + val + '" ' + (req ? 'data-req="1"' : '') + ' autocomplete="off"></label>';
-  if (type === 'plan') return lab + '<input name="' + k + '" list="dl-plan" value="' + val + '" data-req="1" autocomplete="off" placeholder="e.g. 20 Mbps" onchange="planBill(this)"></label>';
-  if (type === 'area-text') return lab + '<textarea name="' + k + '" placeholder="Cable used, materials, problems…">' + val + '</textarea></label>';
+  if (type === 'area') return pickHtml(k, lab, val, req, false);
+  if (type === 'plan') return pickHtml(k, lab, val, req, false);
+  if (type === 'team') return pickHtml(k, lab, val, req, true);
+  if (type === 'area-text') return lab + '<textarea name="' + k + '">' + val + '</textarea></label>';
+  if (type === 'date') return dateHtml(k, lab, v, req);
   var it = type === 'num' ? 'type="text" inputmode="numeric" pattern="[0-9]*"' : type === 'money' ? 'type="text" inputmode="decimal"' : type === 'tel' ? 'type="tel"' : type === 'date' ? 'type="date"' : type === 'email' ? 'type="email" autocapitalize="off"' : 'type="text"';
-  var ph = { phone: '09xx xxx xxxx', fee_paid: 'e.g. 2000 (0 if free)', monthly_bill: 'e.g. 1000', companion: 'Full name of who worked with you (empty if alone)',
-    facebook: 'Facebook name or link', email: 'name@gmail.com', pppoe_user: 'e.g. Juan.Delacruz' }[k];
+  var ph = { phone: '09xx xxx xxxx' }[k];   // v1.6: only the phone box keeps a hint (owner)
   return lab + '<input name="' + k + '" ' + it + ' value="' + val + '" ' + (req ? 'data-req="1"' : '') + (ph ? ' placeholder="' + esc(ph) + '"' : '') + '></label>';
+}
+// ---- the app's own tap list (Area, Plan: pick one · Companion: pick many) — typing in the box always works too
+var TEAM = []; try { TEAM = JSON.parse(localStorage.getItem('sfi_team') || '[]') || []; } catch (e) { TEAM = []; }
+var PK_ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+function pickHtml(k, lab, val, req, multi) {
+  return '<div class="pk" data-k="' + k + '"' + (multi ? ' data-multi="1"' : '') + '>' + lab.replace('<label>', '<label for="f-' + k + '">') + '</label>'
+    + '<div class="pkrow"><input id="f-' + k + '" name="' + k + '" type="text" value="' + val + '" autocomplete="off" ' + (req ? 'data-req="1" ' : '')
+    + 'oninput="pkSync(this)"' + (k === 'plan' ? ' onchange="planBill(this)"' : '') + '>'
+    + '<button type="button" class="pkbtn" aria-label="Show choices" onclick="pkToggle(this)">' + PK_ARROW + '</button></div>'
+    + '<div class="pklist hide"></div></div>';
+}
+var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+function longDate(iso) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || '')); return m ? MONTHS[+m[2] - 1] + ' ' + (+m[3]) + ', ' + m[1] : ''; }
+var CAL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M8 3v3M16 3v3"/></svg>';
+function dateHtml(k, lab, v, req) {
+  return '<div class="dt">' + lab.replace('<label>', '<label for="f-' + k + '">') + '</label><div class="dtbox"><span class="dttxt">' + esc(longDate(v) || 'Tap to pick the date') + '</span>' + CAL
+    + '<input id="f-' + k + '" name="' + k + '" type="date" value="' + esc(v || '') + '" ' + (req ? 'data-req="1" ' : '')
+    + 'onchange="dtShow(this)" onclick="try { this.showPicker(); } catch (e) {}"></div></div>';
+}
+function dtShow(el) { el.parentNode.querySelector('.dttxt').textContent = longDate(el.value) || 'Tap to pick the date'; }
+function pkOpts(k) { return k === 'area' ? AREAS : k === 'plan' ? PLANS : TEAM; }
+function pkParts(v) { return String(v || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean); }
+function pkRender(w) {
+  var k = w.dataset.k, multi = !!w.dataset.multi, opts = pkOpts(k), v = w.querySelector('input').value, list = w.querySelector('.pklist');
+  var on = multi ? pkParts(v).map(function (x) { return x.toLowerCase(); }) : [String(v).trim().toLowerCase()];
+  var h = opts.map(function (o, i) {
+    return '<button type="button" class="pko' + (on.indexOf(String(o).toLowerCase()) >= 0 ? ' on' : '') + '" data-i="' + i + '" onclick="pkPick(this)"><span class="ck"></span>' + esc(o) + '</button>';
+  }).join('');
+  if (!opts.length) h = '<div class="pke">' + (k === 'companion' ? 'No other installers registered yet — type the name in the box. / I-type ang ngalan.' : 'No choices — type it in the box.') + '</div>';
+  if (multi) h += '<div class="pkf"><small>Tap all who worked with you. Not on the list? Type the name in the box, separate with a comma.</small><button type="button" class="pkdone" onclick="pkClose(this)">Done</button></div>';
+  list.innerHTML = h;
+}
+function pkToggle(b) {
+  var w = b.closest('.pk'), list = w.querySelector('.pklist'), opening = list.classList.contains('hide');
+  Array.prototype.forEach.call(document.querySelectorAll('.pk.open'), function (x) { x.classList.remove('open'); x.querySelector('.pklist').classList.add('hide'); });
+  if (!opening) return;
+  pkRender(w); list.classList.remove('hide'); w.classList.add('open');
+  if (w.dataset.k === 'companion') loadTeam();
+}
+function pkClose(b) { var w = b.closest('.pk'); w.classList.remove('open'); w.querySelector('.pklist').classList.add('hide'); }
+function pkPick(b) {
+  var w = b.closest('.pk'), inp = w.querySelector('input'), o = pkOpts(w.dataset.k)[+b.dataset.i];
+  if (o == null) return;
+  if (w.dataset.multi) {
+    var parts = pkParts(inp.value), lo = parts.map(function (x) { return x.toLowerCase(); }), at = lo.indexOf(String(o).toLowerCase());
+    if (at >= 0) parts.splice(at, 1); else parts.push(o);
+    inp.value = parts.join(', ');
+    b.classList.toggle('on', at < 0);
+  } else {
+    inp.value = o; pkClose(b);
+    if (w.dataset.k === 'plan') planBill(inp);
+  }
+}
+function pkSync(inp) { var w = inp.closest('.pk'); if (w && w.classList.contains('open')) pkRender(w); }
+function loadTeam() {
+  if (!S.token || !navigator.onLine) return;
+  rpc('installer_team', { p_token: S.token }).then(function (j) {
+    if (!Array.isArray(j)) return;
+    TEAM = j.map(String); localStorage.setItem('sfi_team', JSON.stringify(TEAM));
+    var w = document.querySelector('.pk[data-k="companion"].open'); if (w) pkRender(w);
+  }).catch(function () {});   // no signal / older cloud: the saved list (or typing) still works
 }
 function planBill(el) {
   var b = BILLS[parseInt(String(el.value).replace(/[^\d]/g, ''), 10)], m = $('#f [name="monthly_bill"]');
@@ -317,15 +397,13 @@ function openForm(kind, prefill, ref, note) {
   S.kind = kind; S.ref = ref || uuid(); S.photos = []; S.gps = null;
   $('#fTitle').textContent = (ref ? 'Fix: ' : 'New ') + (kind === 'vendo' ? 'Vendo (VLAN ID)' : 'Subscriber (PPPoE)');
   $('#fReturned').innerHTML = note ? '<div class="note" style="margin-bottom:10px"><b>Office note:</b> ' + esc(note) + '</div>' : '';
-  var d = prefill || { install_date: today(), area: localStorage.getItem('sfi_area') || '', server: localStorage.getItem('sfi_server') || '',
+  var d = prefill || { install_date: today(), area: localStorage.getItem('sfi_area') || '',
                         companion: localStorage.getItem('sfi_companion') || '' };
   if (!d.install_date) d.install_date = today();
   // v1.5: every field in one list, in the owner's order (no "More details" fold)
-  $('#fFields').innerHTML = FIELDS[kind].map(function (f) { return fieldHtml(f, d[f[0]]); }).join('')
-    + '<datalist id="dl-area">' + AREAS.map(function (a) { return '<option value="' + esc(a) + '">'; }).join('') + '</datalist>'
-    + '<datalist id="dl-plan">' + PLANS.map(function (a) { return '<option value="' + esc(a) + '">'; }).join('') + '</datalist>';
+  $('#fFields').innerHTML = FIELDS[kind].map(function (f) { return fieldHtml(f, d[f[0]]); }).join('');
   S.minPhotos = ref ? 0 : 1;   // a fix may keep the photos already sent
-  renderPhotos(); msg('#fmsg'); show('s-form'); startGps(false);
+  renderPhotos(); msg('#fmsg'); show('s-form'); startGps(false); loadTeam();
 }
 function fixReport(id) {
   var r = S.mine.find(function (x) { return x.id === id; }); if (!r) return;
@@ -551,7 +629,6 @@ function readForm() {
   });
   if (d.area) localStorage.setItem('sfi_area', d.area);
   localStorage.setItem('sfi_companion', d.companion || '');
-  if (d.server) localStorage.setItem('sfi_server', d.server);
   return { d: d, miss: miss };
 }
 function submitForm(ev) {
